@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Antibiotic Awareness — Pro Design System Polish (DAWAYA-grade UX Language)
+   Preserves 100% of Antibiotic Awareness brand colors (Navy #0b3c5d & Teal #0e9aa7)
+   while elevating typography, elevation, spacing, mobile ergonomics (390px),
+   and dark mode harmony.
+   ========================================================================== */
+
+:root {
+  --aa-surface-page: #f3f7fa;
+  --aa-surface-card: #ffffff;
+  --aa-surface-elevated: #ffffff;
+  --aa-border-subtle: rgba(11, 60, 93, 0.1);
+  --aa-border-strong: rgba(14, 154, 167, 0.32);
+  --aa-shadow-sm: 0 2px 8px rgba(11, 60, 93, 0.05), 0 1px 2px rgba(11, 60, 93, 0.04);
+  --aa-shadow-md: 0 10px 28px rgba(11, 60, 93, 0.09), 0 2px 6px rgba(11, 60, 93, 0.04);
+  --aa-radius-card: 16px;
+  --aa-radius-control: 12px;
+}
+
+[data-theme='dark'] {
+  --aa-surface-page: #0a121a;
+  --aa-surface-card: #111d29;
+  --aa-surface-elevated: #162534;
+  --aa-border-subtle: rgba(148, 196, 214, 0.14);
+  --aa-border-strong: rgba(45, 212, 191, 0.35);
+  --aa-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --aa-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Soft tinted canvas so crisp white cards pop naturally */
+body {
+  background-color: var(--aa-surface-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Frosted elevated sticky header keeping Antibiotic Awareness deep navy */
+header.top {
+  background: rgba(11, 60, 93, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(7, 42, 64, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Refined Card Surfaces & Hover Micro-Interactions */
+.card {
+  background: var(--aa-surface-card);
+  border: 1px solid var(--aa-border-subtle);
+  border-radius: var(--aa-radius-card);
+  box-shadow: var(--aa-shadow-sm);
+  padding: 18px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card.link:hover,
+a.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--aa-shadow-md);
+  border-color: var(--aa-border-strong);
+}
+
+/* Crisp Tactile Buttons in Brand Teal */
+.btn {
+  background: linear-gradient(135deg, var(--teal, #0e9aa7) 0%, var(--teal-dark, #0a7c87) 100%);
+  border: 1.5px solid transparent;
+  border-radius: var(--aa-radius-control);
+  box-shadow: 0 4px 12px rgba(14, 154, 167, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow: 0 6px 16px rgba(14, 154, 167, 0.3);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn.ghost {
+  background: var(--aa-surface-card);
+  color: var(--teal-dark, #0a7c87);
+  border: 1.5px solid var(--aa-border-strong);
+  box-shadow: none;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--tint, #eaf6f8);
+}
+
+[data-theme='dark'] .btn.ghost {
+  background: #142230;
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.32);
+}
+
+[data-theme='dark'] .btn.ghost:hover:not(:disabled) {
+  background: #1b3144;
+}
+
+/* Comfortable Accessible Form Controls */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  min-height: 44px;
+  border-radius: var(--aa-radius-control);
+  border: 1.5px solid var(--aa-border-subtle);
+  background: var(--aa-surface-card);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input:not([type='checkbox']):not([type='radio']):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--teal, #0e9aa7);
+  box-shadow: 0 0 0 3px rgba(14, 154, 167, 0.18);
+}
+
+/* Polished Notices & Alerts */
+.notice {
+  border-radius: 14px;
+  box-shadow: var(--aa-shadow-sm);
+}
+
+.alert {
+  border-radius: 14px;
+}
+
+/* Ensure main content never hides behind mobile bottom navigation bar */
+main {
+  padding-bottom: max(92px, calc(78px + env(safe-area-inset-bottom, 0px)));
+}
+
+/* Sleek Compact Floating Action Buttons on Mobile (390px) — never cover content */
+@media (max-width: 640px) {
+  .floating-fab-stack {
+    gap: 8px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .floating-fab-stack .emergency-fab,
+  .floating-fab-stack .scan-fab,
+  .floating-fab-stack .chat-fab {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+    box-shadow: 0 6px 18px rgba(7, 42, 64, 0.26) !important;
+  }
+
+  .floating-fab-stack .fab-label {
+    display: none !important;
+  }
+
+  .floating-fab-stack .fab-icon {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+  }
+
+  .card {
+    padding: 15px 14px;
+    border-radius: 14px;
+  }
+}
+
+/* Research Study Module Elevated Polish */
+.rs-hero-banner {
+  border-radius: 20px;
+  box-shadow: 0 14px 34px rgba(11, 60, 93, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rs-card,
+.rs-question-card,
+.rs-kpi-card {
+  background: var(--aa-surface-card);
+  border: 1px solid var(--aa-border-subtle);
+  border-radius: var(--aa-radius-card);
+  box-shadow: var(--aa-shadow-sm);
+}
+
+.rs-step-item {
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(11, 60, 93, 0.04);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.rs-option-label,
+.rs-check-card {
+  border-radius: 12px;
+  min-height: 46px;
+}
+
+.rs-sticky-progress {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px;
+}
+
+[data-theme='dark'] .rs-sticky-progress {
+  background: rgba(17, 29, 41, 0.94);
+}

@@ -589,7 +589,7 @@ export default function ChatWidget() {
 
   return (
     <aside className="chat-widget-root" aria-label="Smart Assistant & Emergency Widget">
-      {!isOpen && !sosOpen && !isOnAssistantPage && (
+      {!isOpen && !sosOpen && !isOnAssistantPage && !location.pathname.startsWith('/research-study') && !location.pathname.startsWith('/admin') && (
         <div className="floating-fab-stack">
           <button
             type="button"

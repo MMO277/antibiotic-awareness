@@ -5,6 +5,7 @@ import App from './App';
 import { LangProvider } from './i18n';
 import InstallPrompt from './InstallPrompt';
 import './styles.css';
+import './proDesignSystem.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
