@@ -1,0 +1,8 @@
+name = "antibiotic-awareness-research-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Required Cloudflare Secrets (configure via Cloudflare Dashboard -> Workers -> Settings -> Variables and Secrets,
+# OR via CLI: `wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON` and `wrangler secret put RESEARCH_RATE_LIMIT_SALT`):
+#   1. FIREBASE_SERVICE_ACCOUNT_JSON  (Full JSON downloaded from Firebase Console -> Project Settings -> Service accounts)
+#   2. RESEARCH_RATE_LIMIT_SALT       (Strong random secret, minimum 16 characters; never commit to Git)
