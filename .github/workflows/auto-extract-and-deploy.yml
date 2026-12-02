@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_firebase_backend:
-        description: 'Also deploy Firestore rules, indexes & Cloud Functions? (requires FIREBASE_TOKEN or FIREBASE_SERVICE_ACCOUNT)'
+        description: 'Also deploy Firestore rules, indexes & Cloud Functions? (requires FIREBASE_TOKEN)'
         required: false
         default: 'false'
         type: choice
@@ -56,7 +56,6 @@ jobs:
           mkdir -p /tmp/aa_extract
           unzip -q -o "$ZIP_FILE" -d /tmp/aa_extract
 
-          # Auto-detect whether package.json is at ZIP root or inside a subfolder (e.g. antibiotic-awareness-main/)
           SRC_ROOT=$(find /tmp/aa_extract -maxdepth 2 -name "package.json" -printf "%h\n" | head -n 1)
           if [ -z "$SRC_ROOT" ]; then
             echo "ERROR: Could not find package.json inside $ZIP_FILE"
@@ -64,14 +63,14 @@ jobs:
           fi
 
           echo "Syncing extracted files from $SRC_ROOT into repository root..."
+          # IMPORTANT: Exclude .github/workflows because default GITHUB_TOKEN cannot push workflow file changes
           rsync -av \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='dist' \
-            --exclude='.github/workflows/auto-extract-and-deploy.yml' \
+            --exclude='.github/workflows' \
             "$SRC_ROOT/" ./
 
-          # Remove uploaded ZIP archives after extraction so future commits don't re-trigger in a loop
           rm -f "$ZIP_FILE"
           echo "extracted=true" >> "$GITHUB_OUTPUT"
           echo "zip_name=$(basename "$ZIP_FILE")" >> "$GITHUB_OUTPUT"
