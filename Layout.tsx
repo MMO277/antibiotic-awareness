@@ -459,6 +459,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           shortLabel: tr(lang, 'المقالات العلمية', 'Articles', 'Articles', 'Artículos'),
         },
         {
+          to: '/research-study',
+          key: '',
+          icon: '🎓',
+          shortLabel: tr(
+            lang,
+            'المشاركة في الدراسة البحثية',
+            'Participate in the Research Study',
+            'Participer à l’étude de recherche',
+            'Participar en el estudio de investigación',
+            'An der Forschungsstudie teilnehmen'
+          ),
+        },
+        {
           to: '/research',
           key: 'navResearch',
           icon: '📊',

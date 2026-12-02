@@ -1,0 +1,23 @@
+{
+  "name": "antibiotic-awareness-research-functions",
+  "version": "1.0.0",
+  "description": "Authoritative server-side scoring and validation Cloud Functions for the Antibiotic Awareness Nursing Research Study.",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node test/rateLimiter.test.mjs && node test/researchExport.test.mjs",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.1.1"
+  },
+  "devDependencies": {
+    "typescript": "~5.5.4"
+  },
+  "private": true
+}

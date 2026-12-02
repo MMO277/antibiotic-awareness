@@ -65,6 +65,8 @@ const Assistant = lazyWithRetry(() => import('./Assistant'));
 const MythFact = lazyWithRetry(() => import('./MythFact'));
 const Methodology = lazyWithRetry(() => import('./Methodology'));
 const Research = lazyWithRetry(() => import('./Research'));
+const ResearchStudy = lazyWithRetry(() => import('./ResearchStudy'));
+const ResearchStudyDashboard = lazyWithRetry(() => import('./ResearchStudyDashboard'));
 const Dashboard = lazyWithRetry(() => import('./Dashboard'));
 const Editor = lazyWithRetry(() => import('./Editor'));
 const PartnersDirectoryPage = lazyWithRetry(() => import('./PartnersDirectory'));
@@ -234,6 +236,8 @@ export default function App() {
               <Route path="/myth" element={<MythFact />} />
               <Route path="/methodology" element={<Methodology />} />
               <Route path="/research" element={<Research />} />
+              <Route path="/research-study" element={<ResearchStudy />} />
+              <Route path="/research-study/dashboard" element={<ResearchStudyDashboard />} />
               <Route path="/games" element={<GameCenter />} />
               <Route
                 path="/open-world"

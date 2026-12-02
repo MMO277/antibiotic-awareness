@@ -46,6 +46,7 @@ service cloud.firestore {
     function isReviewer() { return userHasRoleIn(['reviewer', 'admin', 'owner']); }
     function isAdmin() { return userHasRoleIn(['admin', 'owner']); }
     function isPlatformOwner() { return userHasRoleIn(['owner']); }
+    function isResearchAdmin() { return userHasRoleIn(['researcher', 'admin', 'owner']); }
 
     // ── Existing Collections (Preserved 100%) ──
     match /users/{uid} {
@@ -139,6 +140,49 @@ service cloud.firestore {
       allow create: if true;
       allow read: if request.auth != null;
       allow update, delete: if false;
+    }
+
+    // ── Independent Academic Research Study Collections (Hardened Server-Only Writes) ──
+
+    // 1. Public non-sensitive study metadata (status, ethics approval status/ref, target sample).
+    //    Only authorized research administrators can modify study status or governance fields.
+    match /research_studies/{studyId} {
+      allow read: if true;
+      allow create, update: if isResearchAdmin()
+        && request.resource.data.studyId == studyId
+        && request.resource.data.status in ['test_mode', 'active', 'paused', 'closed']
+        && request.resource.data.ethicsApprovalStatus in ['pending_approval', 'approved']
+        && (
+          request.resource.data.status != 'active'
+          || (
+            request.resource.data.ethicsApprovalStatus == 'approved'
+            && request.resource.data.ethicsApprovalRef is string
+            && request.resource.data.ethicsApprovalRef.size() > 0
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 2. Private researcher-only documents (never readable or writable by participants)
+    match /research_private/{docId} {
+      allow read, write: if isResearchAdmin();
+    }
+
+    // 3. Anonymous participant progression records.
+    //    ALL creates and updates MUST happen on the trusted Cloud Functions backend (Admin SDK).
+    //    Participants CANNOT read, list, create, update, or alter their own or others' records directly.
+    match /research_participants/{participantCode} {
+      allow read: if isResearchAdmin();
+      allow create, update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // 4. Immutable Pre-test and Post-test responses.
+    //    ALL writes happen exclusively via trusted Cloud Functions (Admin SDK) with server-side scoring.
+    //    Clients cannot read, create, modify, or delete response documents directly.
+    match /research_responses/{responseId} {
+      allow read: if isResearchAdmin();
+      allow create, update, delete: if false;
     }
 
     // ── Partner Management & Pharmacy Network Collections ──

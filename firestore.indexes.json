@@ -33,6 +33,23 @@
         { "fieldPath": "partnerId", "order": "ASCENDING" },
         { "fieldPath": "timestampIso", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "research_participants",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "studyId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "research_responses",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "studyId", "order": "ASCENDING" },
+        { "fieldPath": "phase", "order": "ASCENDING" },
+        { "fieldPath": "submittedAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

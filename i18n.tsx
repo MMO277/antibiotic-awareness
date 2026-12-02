@@ -575,12 +575,25 @@ const D: Record<Lang, Record<string, string>> = {
   },
 };
 
+export interface LangSwitchLockReason {
+  ar: string;
+  en: string;
+}
+
 interface Ctx {
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: string) => string;
+  langSwitchBlockedNotice: string | null;
+  setLangSwitchLock: (reason: LangSwitchLockReason | null) => void;
 }
-const LangCtx = createContext<Ctx>({ lang: 'ar', setLang: () => {}, t: (k) => k });
+const LangCtx = createContext<Ctx>({
+  lang: 'ar',
+  setLang: () => {},
+  t: (k) => k,
+  langSwitchBlockedNotice: null,
+  setLangSwitchLock: () => {},
+});
 export const useLang = () => useContext(LangCtx);
 
 export { SUPPORTED_LANGS };
@@ -595,6 +608,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }
     return 'ar';
   });
+  const [lockReason, setLockReason] = useState<LangSwitchLockReason | null>(null);
+  const [langSwitchBlockedNotice, setLangSwitchBlockedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -606,7 +621,19 @@ export function LangProvider({ children }: { children: ReactNode }) {
         : `${currentAppName} | ${D.ar.appName}`;
   }, [lang]);
 
+  const setLangSwitchLock = (reason: LangSwitchLockReason | null) => {
+    setLockReason(reason);
+    if (!reason) {
+      setLangSwitchBlockedNotice(null);
+    }
+  };
+
   const setLang = (l: Lang) => {
+    if (l !== lang && lockReason) {
+      setLangSwitchBlockedNotice(lang === 'ar' ? lockReason.ar : lockReason.en);
+      return;
+    }
+    setLangSwitchBlockedNotice(null);
     try {
       localStorage.setItem('lang', l);
     } catch {
@@ -616,5 +643,9 @@ export function LangProvider({ children }: { children: ReactNode }) {
   };
 
   const t = (key: string) => D[lang]?.[key] ?? D.en[key] ?? D.ar[key] ?? key;
-  return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>;
+  return (
+    <LangCtx.Provider value={{ lang, setLang, t, langSwitchBlockedNotice, setLangSwitchLock }}>
+      {children}
+    </LangCtx.Provider>
+  );
 }

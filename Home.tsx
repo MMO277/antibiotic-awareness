@@ -874,6 +874,9 @@ export default function Home() {
               <Link to="/green-prescription" className="hero-quick-tag">
                 🌿 {tr(lang, 'الروشتة الخضراء', 'Green Rx')}
               </Link>
+              <Link to="/research-study" className="hero-quick-tag">
+                🎓 {tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
+              </Link>
             </div>
           </div>
 
@@ -900,6 +903,34 @@ export default function Home() {
       </section>
 
       <div className="wrap stack" style={{ marginTop: '22px' }}>
+        {/* Independent Academic Research Study Entry Point */}
+        <section
+          className="card quizcta"
+          aria-label={tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
+          style={{
+            borderInlineStart: '5px solid var(--teal)',
+            padding: '14px 18px',
+          }}
+        >
+          <div style={{ flex: '1 1 280px' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--teal-dark)', marginBottom: '2px' }}>
+              🎓 {tr(lang, 'جامعة الدلتا للعلوم والتكنولوجيا — كلية التمريض', 'Delta University for Science and Technology — Faculty of Nursing')}
+            </div>
+            <h2 style={{ margin: '0 0 4px', fontSize: '1.08rem' }}>
+              {tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
+            </h2>
+            <p className="small muted" style={{ margin: 0 }}>
+              {tr(
+                lang,
+                'دراسة أكاديمية مجهولة الهوية للبالغين في مصر (18 سنة فأكثر) لقياس أثر المنصة التوعوية على المعرفة بالاستخدام الآمن للمضادات الحيوية.',
+                'Anonymous academic nursing study for Egyptian adults (18+) evaluating the effect of the Antibiotic Awareness platform on public knowledge.'
+              )}
+            </p>
+          </div>
+          <Link to="/research-study" className="btn" style={{ whiteSpace: 'nowrap' }}>
+            {tr(lang, 'المشاركة في الدراسة البحثية ←', 'Participate in the Research Study →')}
+          </Link>
+        </section>
         {/* Clean Bento Grid Section with Streamlined Persona Filter */}
         <section className="pro-tools-section">
           <div className="bento-persona-bar">

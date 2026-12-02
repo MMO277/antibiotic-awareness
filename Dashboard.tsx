@@ -10,6 +10,7 @@ import { Medicine, pick, Status, STATUSES, tr } from './types';
 import StatusBadge from './StatusBadge';
 import UsersTab from './UsersTab';
 import ResearchTab from './ResearchTab';
+import ResearchStudyDashboard from './ResearchStudyDashboard';
 import { LearningImpactDashboard } from './LearningImpactDashboard';
 import QuizResultsTab from './QuizResultsTab';
 import CommercialCatalogTab from './CommercialCatalogEditor';
@@ -165,7 +166,7 @@ function MedsTab({ role, uid }: { role: Role; uid: string }) {
   );
 }
 
-type AdminTab = 'partners' | 'users' | 'catalog' | 'meds' | 'survey_bank' | 'research' | 'impact' | 'quiz';
+type AdminTab = 'partners' | 'users' | 'catalog' | 'meds' | 'survey_bank' | 'research' | 'research_study' | 'impact' | 'quiz';
 
 export default function Dashboard() {
   const { t, lang } = useLang();
@@ -280,6 +281,22 @@ export default function Dashboard() {
 
         {(role === 'owner' || role === 'admin') && (
           <button
+            className={tab === 'research_study' ? 'on' : ''}
+            onClick={() => setTab('research_study')}
+            style={{
+              borderRadius: '10px',
+              border: tab === 'research_study' ? '2px solid var(--teal)' : '1px solid var(--line)',
+              background: tab === 'research_study' ? 'var(--tint)' : 'var(--card-bg)',
+              padding: '8px 12px',
+              fontWeight: 700,
+            }}
+          >
+            🎓 {tr(lang, 'لوحة الدراسة البحثية (25 سؤالاً)', 'Research Study Dashboard (25-Item)')}
+          </button>
+        )}
+
+        {(role === 'owner' || role === 'admin') && (
+          <button
             className={tab === 'research' ? 'on' : ''}
             onClick={() => setTab('research')}
             style={{
@@ -329,6 +346,7 @@ export default function Dashboard() {
       {tab === 'catalog' && <CommercialCatalogTab uid={user.uid} />}
       {tab === 'meds' && <MedsTab role={role} uid={user.uid} />}
       {tab === 'survey_bank' && <SurveyQuizManagerTab uid={user.uid} />}
+      {tab === 'research_study' && (role === 'owner' || role === 'admin') && <ResearchStudyDashboard embeddedInAdmin />}
       {tab === 'research' && (role === 'owner' || role === 'admin') && <ResearchTab />}
       {tab === 'impact' && (role === 'owner' || role === 'admin') && <LearningImpactDashboard />}
       {tab === 'quiz' && (role === 'owner' || role === 'admin') && <QuizResultsTab />}
