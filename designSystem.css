@@ -1239,3 +1239,56 @@ header.top .hdr-acct-menu { z-index: 310 !important; }
   border-color: #243040;
   color: #e6edf5;
 }
+
+/* ── Medicine detail: title first, one block rhythm ─────────────────────── */
+.med-detail .med-back {
+  font-size: 0.82rem;
+  color: var(--ds-muted, #64748b);
+  text-decoration: none;
+  font-weight: 600;
+}
+.med-detail .med-head {
+  background: var(--ds-surface, #ffffff);
+  border: 1px solid var(--ds-line, #e8eef2);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.med-detail .med-head h1 {
+  font-size: 1.35rem;
+  line-height: 1.35;
+  font-weight: 800;
+}
+.med-detail .med-head .muted {
+  font-size: 0.86rem;
+  margin: 4px 0 8px;
+}
+.med-detail .med-head .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.74rem;
+  color: var(--ds-muted, #64748b);
+}
+.med-detail .med-head .badge {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.med-detail .med-actions .btn {
+  font-size: 0.8rem;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.med-detail .card {
+  border-radius: 16px;
+}
+.med-detail .card h2,
+.med-detail .card h3 {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+[data-theme="dark"] .med-detail .med-head {
+  background: #141c26;
+  border-color: #243040;
+}
+[data-theme="dark"] .med-detail .med-back { color: #94a3b8; }

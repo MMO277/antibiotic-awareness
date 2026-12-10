@@ -141,31 +141,65 @@ export default function MedicinePage() {
   const displayOrder = isProMode ? PRO_ORDER : PATIENT_ORDER;
 
   return (
-    <main className="wrap stack">
-      <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/medicines">← {t('navMedicines')}</Link>
-        <div className="row wrapRow" style={{ gap: '8px' }}>
-          <Link to={`/cost-saver?ing=${encodeURIComponent(m.id)}`} className="btn small" style={{ background: '#15803d' }}>
-            <Icon from="💰" size={18} /> {tr(lang, 'حاسبة البديل الأرخص', 'Generic Cost Saver', 'Économiseur Générique', 'Ahorro en Genéricos')}
-          </Link>
-          <Link to={`/daily-schedule?med=${encodeURIComponent(name)}`} className="btn ghost small">
-            <Icon from="📅" size={18} /> {tr(lang, 'جدول مواعيد الجرعات', 'Dose Schedule', 'Horaires de Prise', 'Horario de Dosis')}
-          </Link>
-          <Link to="/prescription-radar" className="btn ghost small">
-            <Icon from="📡" size={18} /> {isAr ? 'فحص في رادار الروشتة' : 'Prescription Radar'}
-          </Link>
-          <Link to="/allergy-checker" className="btn ghost small">
-            <Icon from="🛡" size={18} /> {isAr ? 'فحص الحساسية' : 'Allergy Check'}
-          </Link>
+    <main className="wrap stack med-detail">
+      <Link to="/medicines" className="med-back">← {t('navMedicines')}</Link>
+      <header className="med-head">
+        <div className="row wrapRow" style={{ alignItems: 'center', gap: '10px' }}>
+          <h1 style={{ margin: 0 }}>{name}</h1>
+          {ingMeta && (
+            <span
+              className="badge"
+              style={{
+                background:
+                  ingMeta.whoAccessGroup === 'Access'
+                    ? '#dcfce7'
+                    : ingMeta.whoAccessGroup === 'Reserve'
+                    ? '#fee2e2'
+                    : '#fef3c7',
+                color:
+                  ingMeta.whoAccessGroup === 'Access'
+                    ? '#166534'
+                    : ingMeta.whoAccessGroup === 'Reserve'
+                    ? '#991b1b'
+                    : '#92400e',
+                fontWeight: 700,
+              }}
+            >
+              WHO AWaRe: {ingMeta.whoAccessGroup} ({ingMeta.atcCode})
+            </span>
+          )}
         </div>
+        <p className="muted">{pick(m.drugClass, lang)}</p>
+        <div className="meta">
+          <StatusBadge status={m.status} />
+          <span>
+            {t('lastReviewed')}: <b>{m.lastReviewed || (isAr ? 'غير مسجل' : 'Not recorded')}</b>
+          </span>
+          {m.reviewedBy && (
+            <span>
+              {t('reviewedBy')}: <b>{m.reviewedBy}</b>
+            </span>
+          )}
+        </div>
+      </header>
+      <div className="row wrapRow med-actions" style={{ gap: '8px' }}>
+        <Link to={`/cost-saver?ing=${encodeURIComponent(m.id)}`} className="btn small">
+          {tr(lang, 'حاسبة البديل الأرخص', 'Generic Cost Saver', 'Économiseur Générique', 'Ahorro en Genéricos')}
+        </Link>
+        <Link to={`/daily-schedule?med=${encodeURIComponent(name)}`} className="btn ghost small">
+          {tr(lang, 'جدول مواعيد الجرعات', 'Dose Schedule', 'Horaires de Prise', 'Horario de Dosis')}
+        </Link>
+        <Link to="/prescription-radar" className="btn ghost small">
+          {isAr ? 'فحص في رادار الروشتة' : 'Prescription Radar'}
+        </Link>
+        <Link to="/allergy-checker" className="btn ghost small">
+          {isAr ? 'فحص الحساسية' : 'Allergy Check'}
+        </Link>
       </div>
 
       {/* Clinical Pro Mode vs Patient Mode Toggle Bar */}
       <section className="pro-mode-toggle-banner">
         <div className="pro-mode-toggle-info">
-          <span className="pro-mode-badge-icon" aria-hidden="true">
-            {isProMode ? <Icon from="🩺" size={20} /> : <Icon from="👤" size={20} />}
-          </span>
           <div>
             <b className="pro-mode-title">
               {isProMode
@@ -211,7 +245,6 @@ export default function MedicinePage() {
             onClick={() => setProMode(false)}
             aria-pressed={!isProMode}
           >
-            <span aria-hidden="true"><Icon from="👤" size={20} /></span>
             <span>{tr(lang, 'وضع المريض', 'Patient Mode', 'Mode Patient', 'Modo Paciente')}</span>
           </button>
           <button
@@ -220,51 +253,11 @@ export default function MedicinePage() {
             onClick={() => setProMode(true)}
             aria-pressed={isProMode}
           >
-            <span aria-hidden="true"><Icon from="🩺" size={20} /></span>
             <span>{tr(lang, 'الوضع الإكلينيكي للطبيب', 'Clinical Pro Mode', 'Mode Clinique Pro', 'Modo Clínico Pro')}</span>
           </button>
         </div>
       </section>
 
-      <header className="med-head">
-        <div className="row wrapRow" style={{ alignItems: 'center', gap: '10px' }}>
-          <h1 style={{ margin: 0 }}>{name}</h1>
-          {ingMeta && (
-            <span
-              className="badge"
-              style={{
-                background:
-                  ingMeta.whoAccessGroup === 'Access'
-                    ? '#dcfce7'
-                    : ingMeta.whoAccessGroup === 'Reserve'
-                    ? '#fee2e2'
-                    : '#fef3c7',
-                color:
-                  ingMeta.whoAccessGroup === 'Access'
-                    ? '#166534'
-                    : ingMeta.whoAccessGroup === 'Reserve'
-                    ? '#991b1b'
-                    : '#92400e',
-                fontWeight: 700,
-              }}
-            >
-              WHO AWaRe: {ingMeta.whoAccessGroup} ({ingMeta.atcCode})
-            </span>
-          )}
-        </div>
-        <p className="muted">{pick(m.drugClass, lang)}</p>
-        <div className="meta">
-          <StatusBadge status={m.status} />
-          <span>
-            {t('lastReviewed')}: <b>{m.lastReviewed || (isAr ? 'غير مسجل' : 'Not recorded')}</b>
-          </span>
-          {m.reviewedBy && (
-            <span>
-              {t('reviewedBy')}: <b>{m.reviewedBy}</b>
-            </span>
-          )}
-        </div>
-      </header>
 
       {/* CLINICAL PRO MODE PANEL (Shown when Doctor/Pharmacist Mode is active) */}
       {isProMode && clinicalPro && (
@@ -272,7 +265,7 @@ export default function MedicinePage() {
           <div className="clinical-pro-header">
             <div>
               <span className="clinical-pro-kicker">
-                <Icon from="🩺" size={18} /> {tr(lang, 'مرجع الأطباء والصيادلة الإكلينيكي', 'Physician & Clinical Pharmacist Reference', 'Référence Médicale & Pharmaceutique', 'Referencia Médica y Farmacéutica')}
+                {tr(lang, 'مرجع الأطباء والصيادلة الإكلينيكي', 'Physician & Clinical Pharmacist Reference', 'Référence Médicale & Pharmaceutique', 'Referencia Médica y Farmacéutica')}
               </span>
               <h2 style={{ margin: '4px 0 0' }}>
                 {tr(
@@ -311,7 +304,7 @@ export default function MedicinePage() {
 
           {/* 2. Antimicrobial Spectrum Matrix */}
           <h3 className="clinical-subhead">
-            <Icon from="🔬" size={18} /> {tr(lang, 'طيف التغطية الميكروبية (Antimicrobial Spectrum)', 'Antimicrobial Coverage Spectrum', 'Spectre Antimicrobien', 'Espectro Antimicrobiano')}
+            {tr(lang, 'طيف التغطية الميكروبية (Antimicrobial Spectrum)', 'Antimicrobial Coverage Spectrum', 'Spectre Antimicrobien', 'Espectro Antimicrobiano')}
           </h3>
           <div className="clinical-spectrum-grid">
             <div className="spectrum-box gram-pos">
@@ -333,12 +326,12 @@ export default function MedicinePage() {
           </div>
 
           <div className="clinical-pearl-box">
-            <strong><Icon from="💡" size={18} /> {pick(clinicalPro.spectrum.clinicalPearl, lang)}</strong>
+            <strong>{pick(clinicalPro.spectrum.clinicalPearl, lang)}</strong>
           </div>
 
           {/* 3. Renal CrCl Dosing Cutoffs Table */}
           <h3 className="clinical-subhead">
-            <Icon from="🧪" size={18} /> {tr(lang, 'جدول تعديل الجرعات حسب تصفية الكرياتينين (CrCl Renal Dosing Cutoffs)', 'Renal Function (CrCl) Dosing Adjustment Table', 'Ajustement Posologique selon la Clairance de la Créatinine (CrCl)', 'Tabla de Ajuste de Dosis según Aclaramiento de Creatinina (CrCl)')}
+            {tr(lang, 'جدول تعديل الجرعات حسب تصفية الكرياتينين (CrCl Renal Dosing Cutoffs)', 'Renal Function (CrCl) Dosing Adjustment Table', 'Ajustement Posologique selon la Clairance de la Créatinine (CrCl)', 'Tabla de Ajuste de Dosis según Aclaramiento de Creatinina (CrCl)')}
           </h3>
           <div className="tablewrap">
             <table className="tbl clinical-crcl-tbl">
@@ -371,7 +364,7 @@ export default function MedicinePage() {
 
           {/* 4. IV Compatibility & Reconstitution */}
           <div className="clinical-iv-box">
-            <b><Icon from="💉" size={18} /> {tr(lang, 'توافق المحاليل الوريدية وإرشادات التحضير والثبات:', 'IV Compatibility, Reconstitution & Stability:', 'Compatibilité IV, Reconstitution & Stabilité :', 'Compatibilidad IV, Reconstitución y Estabilidad:')}</b>
+            <b>{tr(lang, 'توافق المحاليل الوريدية وإرشادات التحضير والثبات:', 'IV Compatibility, Reconstitution & Stability:', 'Compatibilité IV, Reconstitution & Stabilité :', 'Compatibilidad IV, Reconstitución y Estabilidad:')}</b>
             <p className="small" style={{ margin: '4px 0 0' }}>
               {pick(clinicalPro.ivAndReconstitution, lang)}
             </p>
@@ -387,34 +380,34 @@ export default function MedicinePage() {
         <section className="card patient-friendly-summary-card">
           <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             <h2 style={{ margin: 0 }}>
-              <Icon from="👤" size={18} /> {tr(lang, 'ملخص سريع ومبسط للمريض حول استخدام الدواء', 'Quick Patient Guide for Safe Use', 'Guide Rapide pour le Patient', 'Guía Rápida para el Paciente')}
+              {tr(lang, 'ملخص سريع ومبسط للمريض حول استخدام الدواء', 'Quick Patient Guide for Safe Use', 'Guide Rapide pour le Patient', 'Guía Rápida para el Paciente')}
             </h2>
             <button
               type="button"
               className="btn ghost small"
               onClick={() => setProMode(true)}
             >
-              <Icon from="🩺" size={18} /> {tr(lang, 'اعرض البيانات الإكلينيكية للطبيب ←', 'Switch to Doctor Pro View →', 'Vue Médecin Pro →', 'Vista Médico Pro →')}
+              {tr(lang, 'اعرض البيانات الإكلينيكية للطبيب ←', 'Switch to Doctor Pro View →', 'Vue Médecin Pro →', 'Vista Médico Pro →')}
             </button>
           </div>
 
           <div className="patient-summary-grid">
             <div className="patient-summary-item">
-              <span className="patient-summary-icon" aria-hidden="true"><Icon from="🍽️" size={20} /></span>
+              
               <div>
                 <b>{tr(lang, 'قبل الأكل أم بعده؟', 'With or Without Food?', 'Avec ou sans nourriture ?', '¿Con o sin alimentos?')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.foodRule, lang)}</p>
               </div>
             </div>
             <div className="patient-summary-item">
-              <span className="patient-summary-icon" aria-hidden="true"><Icon from="⏰" size={20} /></span>
+              
               <div>
                 <b>{tr(lang, 'ماذا لو نسيت جرعة؟', 'Missed a Dose?', 'Dose oubliée ?', '¿Olvidó una dosis?')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.missedDoseRule, lang)}</p>
               </div>
             </div>
             <div className="patient-summary-item warning">
-              <span className="patient-summary-icon" aria-hidden="true"><Icon from="⚠️" size={20} /></span>
+              
               <div>
                 <b>{tr(lang, 'تنبيه أمان مهم', 'Key Safety Warning', 'Alerte de sécurité', 'Alerta de seguridad')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.keyWarning, lang)}</p>
@@ -425,7 +418,7 @@ export default function MedicinePage() {
       )}
       {/* Visible data-transparency panel: never invent a review date or imply that every product field is verified. */}
       <section className="card" style={{ borderInlineStart: '4px solid var(--teal)', background: 'var(--tint)' }} aria-label={isAr ? 'شفافية بيانات الدواء' : 'Medicine data transparency'}>
-        <h2><Icon from="🔎" size={20} /> {isAr ? 'شفافية بيانات الدواء' : 'Medicine Data Transparency'}</h2>
+        <h2>{isAr ? 'شفافية بيانات الدواء' : 'Medicine Data Transparency'}</h2>
         <div className="row wrapRow" style={{ gap: '8px', marginBottom: '8px' }}>
           <span className="badge">{isAr ? `المصادر السريرية: ${m.sources.length}` : `Clinical sources: ${m.sources.length}`}</span>
           <span className="badge">{m.lastReviewed ? (isAr ? `آخر مراجعة مسجلة: ${m.lastReviewed}` : `Last recorded review: ${m.lastReviewed}`) : (isAr ? 'لا يوجد تاريخ مراجعة موثق' : 'No documented review date')}</span>
@@ -455,7 +448,7 @@ export default function MedicinePage() {
           <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
             <div>
               <strong>
-                <Icon from="🛡" size={18} />{' '}
+                {' '}
                 {isAr
                   ? 'تقييم محرك السلامة الدوائية مع ملفك الصحي:'
                   : 'Medication Safety Engine Check Against Your Profile:'}
@@ -466,10 +459,10 @@ export default function MedicinePage() {
             </div>
             <div className="row wrapRow" style={{ gap: '6px' }}>
               <Link to="/health-profile" className="btn-secondary small">
-                <Icon from="👤" size={18} /> {isAr ? 'ملفي الصحي' : 'My Profile'}
+                {isAr ? 'ملفي الصحي' : 'My Profile'}
               </Link>
               <Link to="/prescription-radar" className="btn small">
-                <Icon from="📡" size={18} /> {isAr ? 'فحص روشتة كاملة' : 'Full Rx Check'}
+                {isAr ? 'فحص روشتة كاملة' : 'Full Rx Check'}
               </Link>
             </div>
           </div>
@@ -500,7 +493,7 @@ export default function MedicinePage() {
 
           {safetyAssessment.completeness.missingProfileFields.length > 0 && (
             <p className="small muted" style={{ margin: '8px 0 0' }}>
-              <Icon from="ℹ️" size={16} />{' '}
+              
               {isAr
                 ? 'ملاحظة اكتمال البيانات: يمكنك إضافة العمر وسجل الحساسية والأدوية الحالية في «ملف صحتي» لتخصيص فحص الأمان بدقة أكبر.'
                 : 'Data Completeness Note: Add your age, allergies, and active medications in "My Health Profile" for full personalized screening.'}
@@ -513,7 +506,7 @@ export default function MedicinePage() {
       <section className="card highlight-card qr-top-card">
         <div className="qr-top-flex">
           <div>
-            <h2><Icon from="📱" size={20} /> {isAr ? 'رمز QR للمشاركة وباركود العلبة المعتمد' : 'Medicine QR & Official Barcode'}</h2>
+            <h2>{isAr ? 'رمز QR للمشاركة وباركود العلبة المعتمد' : 'Medicine QR & Official Barcode'}</h2>
             <p className="small muted">
               {isAr
                 ? 'امسح رمز QR لفتح ومشاركة صفحة الدواء على هاتفك فوراً، أو استخدم صفحة «مسح QR والباركود» لمسح الباركود الخطي المطبوع على ظهر العلبة المصرية.'
@@ -564,7 +557,7 @@ export default function MedicinePage() {
           >
             <div>
               <b style={{ fontSize: '1.05rem', color: '#5eead4' }}>
-                <Icon from="⚡" size={18} /> {isAr ? 'افحص هذا الدواء في شاشة الفحص الشامل (4×1)' : 'Run 1-Click Complete Prescription Checkup (4-in-1)'}
+                {isAr ? 'افحص هذا الدواء في شاشة الفحص الشامل (4×1)' : 'Run 1-Click Complete Prescription Checkup (4-in-1)'}
               </b>
               <div className="small" style={{ color: '#cbd5e1', marginTop: '2px' }}>
                 {isAr
@@ -577,7 +570,7 @@ export default function MedicinePage() {
               className="btn"
               style={{ background: '#14b8a6', color: '#0f172a', fontWeight: 900, borderRadius: '12px' }}
             >
-              <Icon from="⚡" size={18} /> {isAr ? 'فتح الفحص الشامل الآن ←' : 'Open 1-Click Checkup →'}
+              {isAr ? 'فتح الفحص الشامل الآن ←' : 'Open 1-Click Checkup →'}
             </Link>
           </div>
 
@@ -601,7 +594,7 @@ export default function MedicinePage() {
                     : `Registered Commercial Packages & Alternatives in Egypt (${commercialPackages.length})`}
                 </h2>
                 <Link to={`/cost-saver?ing=${encodeURIComponent(m.id)}`} className="btn small" style={{ background: '#0a6b7c' }}>
-                  <Icon from="💰" size={18} /> {tr(lang, 'احسب التوفير والبديل الأرخص ←', 'Calculate Cheapest Generic →', 'Calculer le Générique le Moins Cher →', 'Calcular el Genérico Más Barato →')}
+                  {tr(lang, 'احسب التوفير والبديل الأرخص ←', 'Calculate Cheapest Generic →', 'Calculer le Générique le Moins Cher →', 'Calcular el Genérico Más Barato →')}
                 </Link>
               </div>
               <p className="small muted" style={{ marginTop: '6px' }}>
@@ -667,8 +660,8 @@ export default function MedicinePage() {
               </div>
               <p className="small muted" style={{ marginTop: '8px' }}>
                 {isAr
-                  ? '💡 يمكنك توجيه كاميرا الهاتف من صفحة «مسح QR والباركود» نحو الباركود الخطي (الخطوط الطولية على ظهر العلبة) لفتح هذه الصفحة وتفاصيل الدواء فوراً.'
-                  : '💡 You can scan the linear box barcode (stripes on the back) with your camera on the Scan page to open this record instantly.'}
+                  ? 'يمكنك توجيه كاميرا الهاتف من صفحة «مسح QR والباركود» نحو الباركود الخطي (الخطوط الطولية على ظهر العلبة) لفتح هذه الصفحة وتفاصيل الدواء فوراً.'
+                  : 'You can scan the linear box barcode (stripes on the back) with your camera on the Scan page to open this record instantly.'}
               </p>
             </section>
           )}
@@ -680,8 +673,8 @@ export default function MedicinePage() {
             return (
               <section key={f} className={`card ${isHighlight ? 'highlight-card' : ''}`}>
                 <h2>
-                  {f === 'priceEgypt' && <span><Icon from="💰" size={18} /> </span>}
-                  {f === 'substitutes' && <span><Icon from="🔄" size={18} /> </span>}
+                  {f === 'priceEgypt' && <span></span>}
+                  {f === 'substitutes' && <span></span>}
                   {pick(FIELD_LABELS[f], lang)}
                 </h2>
                 <p className="pre">{v}</p>
