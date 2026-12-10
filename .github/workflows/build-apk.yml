@@ -68,6 +68,9 @@ jobs:
           npm install --legacy-peer-deps
           npm install --legacy-peer-deps @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2 @capacitor/local-notifications@^6.0.2
 
+      - name: Frontend test suites
+        run: npm test
+
       - name: Sync Website Icon & App Name Automatically Before Web Build
         run: |
           pip install --quiet Pillow || true

@@ -105,6 +105,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # actions/checkout leaves a detached HEAD on push events, so `git push origin main`
+          # failed with "src refspec main does not match any" (run 46942550467, 2026-12-02).
+          # Point a local branch at the checked-out commit before committing.
+          git checkout -B main
           git add -A
           if git diff --cached --quiet; then
             echo "No file changes to commit."
