@@ -1292,3 +1292,19 @@ header.top .hdr-acct-menu { z-index: 310 !important; }
   border-color: #243040;
 }
 [data-theme="dark"] .med-detail .med-back { color: #94a3b8; }
+/* The global dark rule above fills every .btn, ghost included, which flattened
+   the four detail actions into one solid row. Only the cost saver is filled. */
+[data-theme="dark"] .med-detail .btn.ghost {
+  background: transparent !important;
+  border-color: #2c3a4a !important;
+  color: #cfe0e6 !important;
+}
+[data-theme="dark"] .med-detail .btn.ghost:hover {
+  background: rgba(45, 212, 191, 0.12) !important;
+  border-color: #2dd4bf !important;
+}
+[data-theme="dark"] .med-detail .med-actions .btn:not(.ghost) {
+  background: #0a6b7c !important;
+  border-color: #0a6b7c !important;
+  color: #ffffff !important;
+}
