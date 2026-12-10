@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
 import { ChangeEvent, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLang } from './i18n';
@@ -236,7 +237,7 @@ export default function Medicines() {
       <section className="pro-mode-toggle-banner">
         <div className="pro-mode-toggle-info">
           <span className="pro-mode-badge-icon" aria-hidden="true">
-            {isProMode ? '🩺' : '👤'}
+            {isProMode ? <Icon from="🩺" size={20} /> : <Icon from="👤" size={20} />}
           </span>
           <div>
             <b className="pro-mode-title">
@@ -257,7 +258,7 @@ export default function Medicines() {
             className={`pro-mode-switch-btn${!isProMode ? ' active-patient' : ''}`}
             onClick={() => setProMode(false)}
           >
-            <span aria-hidden="true">👤</span>
+            <span aria-hidden="true"><Icon from="👤" size={20} /></span>
             <span>{tr(lang, 'وضع المريض', 'Patient Mode')}</span>
           </button>
           <button
@@ -265,7 +266,7 @@ export default function Medicines() {
             className={`pro-mode-switch-btn${isProMode ? ' active-doctor' : ''}`}
             onClick={() => setProMode(true)}
           >
-            <span aria-hidden="true">🩺</span>
+            <span aria-hidden="true"><Icon from="🩺" size={20} /></span>
             <span>{tr(lang, 'الوضع الإكلينيكي للطبيب', 'Clinical Pro Mode')}</span>
           </button>
         </div>
@@ -277,25 +278,25 @@ export default function Medicines() {
           className={`btn ${activeTab === 'commercial_registry' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('commercial_registry')}
         >
-          📦 {isAr ? `السجل التجاري للعبوات والبدائل (${allCommercialProducts.length})` : `Commercial Packages Registry (${allCommercialProducts.length})`}
+          <Icon from="📦" size={18} /> {isAr ? `السجل التجاري للعبوات والبدائل (${allCommercialProducts.length})` : `Commercial Packages Registry (${allCommercialProducts.length})`}
         </button>
         <button
           className={`btn ${activeTab === 'clinical_monographs' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('clinical_monographs')}
         >
-          📚 {isAr ? `الموسوعة السريرية للمواد الفعالة (${items?.length || 32})` : `Clinical Active Ingredients (${items?.length || 32})`}
+          <Icon from="📚" size={18} /> {isAr ? `الموسوعة السريرية للمواد الفعالة (${items?.length || 32})` : `Clinical Active Ingredients (${items?.length || 32})`}
         </button>
         <button
           className={`btn ${activeTab === 'audit_importer' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('audit_importer')}
         >
-          🛡️ {isAr ? 'تقرير الجودة واستيراد البيانات' : 'Data Audit & CSV/JSON Importer'}
+          <Icon from="🛡" size={18} /> {isAr ? 'تقرير الجودة واستيراد البيانات' : 'Data Audit & CSV/JSON Importer'}
         </button>
         <Link to="/cost-saver" className="btn ghost" style={{ borderColor: '#16a34a', color: '#15803d', fontWeight: 700 }}>
-          💰 {isAr ? 'حاسبة البديل الأرخص بنفس الكفاءة' : 'Generic Cost Saver'}
+          <Icon from="💰" size={18} /> {isAr ? 'حاسبة البديل الأرخص بنفس الكفاءة' : 'Generic Cost Saver'}
         </Link>
         <Link to='/compare' className='btn ghost'>
-          ⚖️ {isAr ? 'مقارنة دواءين جنباً إلى جنب' : 'Compare 2 Drugs'}
+          <Icon from="⚖" size={18} /> {isAr ? 'مقارنة دواءين جنباً إلى جنب' : 'Compare 2 Drugs'}
         </Link>
       </div>
 
@@ -486,7 +487,7 @@ export default function Medicines() {
                   setAddingCatalogProd(true);
                 }}
               >
-                ➕ {tr(lang, 'إضافة دواء تجاري جديد', 'Add Commercial Drug')}
+                <Icon from="➕" size={18} /> {tr(lang, 'إضافة دواء تجاري جديد', 'Add Commercial Drug')}
               </button>
             )}
           </div>
@@ -560,7 +561,7 @@ export default function Medicines() {
                               fontWeight: 700,
                             }}
                           >
-                            {p.barcode} ✓
+                            {p.barcode} <Icon from="✓" size={18} />
                           </code>
                         ) : (
                           <span className="small muted">
@@ -577,14 +578,14 @@ export default function Medicines() {
                       style={{ flex: 1, padding: '7px 10px', fontSize: '0.88rem' }}
                       onClick={() => setSelectedProduct(p)}
                     >
-                      🔍 {isAr ? 'البدائل والباركود والتفاصيل' : 'Alternatives & Details'}
+                      <Icon from="🔍" size={18} /> {isAr ? 'البدائل والباركود والتفاصيل' : 'Alternatives & Details'}
                     </button>
                     <Link
                       to={`/medicine/${p.activeIngredientId}`}
                       className="btn ghost"
                       style={{ padding: '7px 10px', fontSize: '0.88rem' }}
                     >
-                      📖 {isAr ? 'المرجع السريري' : 'Clinical Guide'}
+                      <Icon from="📖" size={18} /> {isAr ? 'المرجع السريري' : 'Clinical Guide'}
                     </Link>
                   </div>
                 </div>
@@ -661,19 +662,19 @@ export default function Medicines() {
                     const pro = getClinicalProProfile(m.id, ingMeta?.whoAccessGroup || 'Access', m.drugClass.ar, m.drugClass.en);
                     return (
                       <div style={{ margin: '6px 0', padding: '8px 10px', borderRadius: '8px', background: 'rgba(14, 154, 167, 0.08)', border: '1px solid rgba(14, 154, 167, 0.28)', fontSize: '0.78rem' }}>
-                        <div><b>🩺 PK/PD:</b> <span dir="ltr">{pro.pkpd.halfLife}</span> · <span dir="ltr">{pro.pkpd.bioavailability}</span></div>
-                        <div style={{ marginTop: '2px' }}><b>🎯 Driver:</b> {pick(pro.pkpd.pkpdDriver, lang)}</div>
+                        <div><b><Icon from="🩺" size={18} /> PK/PD:</b> <span dir="ltr">{pro.pkpd.halfLife}</span> · <span dir="ltr">{pro.pkpd.bioavailability}</span></div>
+                        <div style={{ marginTop: '2px' }}><b><Icon from="🎯" size={18} /> Driver:</b> {pick(pro.pkpd.pkpdDriver, lang)}</div>
                       </div>
                     );
                   })()}
                   {m.priceEgypt?.ar && (
                     <p className="small" style={{ color: '#15803d', fontWeight: 600, margin: '4px 0' }}>
-                      💰 {pick(m.priceEgypt, lang).split('\n')[0]}
+                      <Icon from="💰" size={18} /> {pick(m.priceEgypt, lang).split('\n')[0]}
                     </p>
                   )}
                   {m.brands.length > 0 && (
                     <p className="small muted" style={{ marginTop: '6px' }}>
-                      📦 {m.brands.slice(0, 4).map((b) => b.name.split(' (')[0]).join(' · ')}
+                      <Icon from="📦" size={18} /> {m.brands.slice(0, 4).map((b) => b.name.split(' (')[0]).join(' · ')}
                       {m.brands.length > 4 ? ` (+${m.brands.length - 4})` : ''}
                     </p>
                   )}
@@ -688,7 +689,7 @@ export default function Medicines() {
       {activeTab === 'audit_importer' && (
         <section className="stack">
           <div className="card highlight-card">
-            <h2>📥 {isAr ? 'مستورد قاعدة بيانات الأدوية المصرية المفتوحة (CSV / JSON)' : 'Egyptian Drug Database Importer (CSV / JSON)'}</h2>
+            <h2><Icon from="📥" size={20} /> {isAr ? 'مستورد قاعدة بيانات الأدوية المصرية المفتوحة (CSV / JSON)' : 'Egyptian Drug Database Importer (CSV / JSON)'}</h2>
             <p className="small muted">
               {isAr
                 ? 'يمكنك استيراد ملفات CSV أو JSON مباشرة من السجل المفتوح (مثل karem505/egyptian-drug-database) ليقوم النظام بتصفية المضادات الحيوية آلياً، وفحص جودتها، ودمجها في محرك البحث فوراً دون اختلاق أي باركود وهمي.'
@@ -696,7 +697,7 @@ export default function Medicines() {
             </p>
             <div className="row wrapRow" style={{ gap: '12px', alignItems: 'center', marginTop: '10px' }}>
               <label className="btn" style={{ cursor: 'pointer' }}>
-                📂 {isAr ? 'اختر ملف CSV أو JSON للاستيراد الفوري' : 'Upload CSV or JSON Dataset'}
+                <Icon from="📂" size={18} /> {isAr ? 'اختر ملف CSV أو JSON للاستيراد الفوري' : 'Upload CSV or JSON Dataset'}
                 <input
                   type="file"
                   accept=".csv,.json"
@@ -710,7 +711,7 @@ export default function Medicines() {
                 rel="noopener noreferrer"
                 className="btn ghost"
               >
-                🔗 {isAr ? 'فتح مستودع قاعدة بيانات الأدوية المصرية (GitHub)' : 'View Open Egyptian Drug Database on GitHub'}
+                <Icon from="🔗" size={18} /> {isAr ? 'فتح مستودع قاعدة بيانات الأدوية المصرية (GitHub)' : 'View Open Egyptian Drug Database on GitHub'}
               </a>
             </div>
             {importMsg && (
@@ -721,7 +722,7 @@ export default function Medicines() {
           </div>
 
           <div className="card">
-            <h2>🛡️ {isAr ? 'تقرير التحقق الآلي من جودة البيانات والتغطية (Data Quality Audit)' : 'Automated Data Quality & Coverage Report'}</h2>
+            <h2><Icon from="🛡" size={20} /> {isAr ? 'تقرير التحقق الآلي من جودة البيانات والتغطية (Data Quality Audit)' : 'Automated Data Quality & Coverage Report'}</h2>
             <p className="small muted">
               {isAr
                 ? 'تطبيقاً لمعايير الدقة العلمية: لا يتم ادعاء وجود باركود لأي عبوة ما لم يتم التحقق منه، وتُحفظ السجلات قيد المراجعة الميدانية بشفافية كاملة.'
@@ -868,7 +869,7 @@ export default function Medicines() {
                         {selectedProduct.barcode}
                       </code>
                       <div style={{ fontSize: '0.72rem', color: '#16a34a' }}>
-                        ✓ {selectedProduct.barcodeVerifiedBy}
+                        <Icon from="✓" size={18} /> {selectedProduct.barcodeVerifiedBy}
                       </div>
                     </div>
                   ) : (
@@ -885,7 +886,7 @@ export default function Medicines() {
             {/* 3-Tier Alternatives Classification */}
             <div className="stack">
               <h3 style={{ margin: '4px 0 0' }}>
-                🔄 {isAr ? 'نظام البدائل الدوائية المقسم علمياً' : 'Scientifically Classified Alternatives'}
+                <Icon from="🔄" size={18} /> {isAr ? 'نظام البدائل الدوائية المقسم علمياً' : 'Scientifically Classified Alternatives'}
               </h3>
               <p className="small muted" style={{ margin: 0 }}>
                 {isAr
@@ -986,14 +987,14 @@ export default function Medicines() {
                 className="btn"
                 onClick={() => setSelectedProduct(null)}
               >
-                📖 {isAr ? 'فتح المرجع السريري الكامل والجرعات والتحذيرات' : 'Open Full Clinical Monograph'}
+                <Icon from="📖" size={18} /> {isAr ? 'فتح المرجع السريري الكامل والجرعات والتحذيرات' : 'Open Full Clinical Monograph'}
               </Link>
               <Link
                 to="/allergy-checker"
                 className="btn ghost"
                 onClick={() => setSelectedProduct(null)}
               >
-                🛡️ {isAr ? 'فحص الحساسية الدوائية لهذا المستحضر' : 'Check Drug Allergy Safety'}
+                <Icon from="🛡" size={18} /> {isAr ? 'فحص الحساسية الدوائية لهذا المستحضر' : 'Check Drug Allergy Safety'}
               </Link>
             </div>
           </div>

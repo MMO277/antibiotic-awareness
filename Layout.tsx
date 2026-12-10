@@ -197,11 +197,11 @@ function SmartOfflineStatusBanner({ lang }: { lang: string }) {
     >
       {isOnline ? (
         <span>
-          🌐 {isAr ? 'عاد الاتصال بالإنترنت — تمت المزامنة السحابية تلقائياً ✓' : 'Back online — Cloud sync restored automatically ✓'}
+          <Icon from="🌐" size={18} /> {isAr ? 'عاد الاتصال بالإنترنت — تمت المزامنة السحابية تلقائياً ✓' : 'Back online — Cloud sync restored automatically ✓'}
         </span>
       ) : (
         <span>
-          ⚡ {isAr ? 'وضع الأوفلاين الفوري نشط — جميع الأدوات وقاعدة الأدوية (206) والمنبهات تعمل بكامل سرعتها بدون إنترنت' : 'Instant Offline Mode Active — All 206 medicines, clinical tools & alarms work at full speed offline'}
+          <Icon from="⚡" size={18} /> {isAr ? 'وضع الأوفلاين الفوري نشط — جميع الأدوات وقاعدة الأدوية (206) والمنبهات تعمل بكامل سرعتها بدون إنترنت' : 'Instant Offline Mode Active — All 206 medicines, clinical tools & alarms work at full speed offline'}
         </span>
       )}
     </div>
@@ -890,7 +890,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     'Actualmente navegas como invitado'
                   )}
                 >
-                  <span aria-hidden="true">👀</span>
+                  <span aria-hidden="true"><Icon from="👀" size={20} /></span>
                   <span>{tr(lang, 'وضع الزائر', 'Guest', 'Invité', 'Invitado')}</span>
                 </span>
                 <button
@@ -905,7 +905,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     'Salir del modo invitado e iniciar sesión'
                   )}
                 >
-                  <span aria-hidden="true">👤</span>
+                  <span aria-hidden="true"><Icon from="👤" size={20} /></span>
                   <span>{tr(lang, 'تسجيل الدخول', 'Sign In', 'Connexion', 'Acceder')}</span>
                 </button>
               </div>
@@ -934,7 +934,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       }}
                     />
                   ) : (
-                    <span aria-hidden="true">👤</span>
+                    <span aria-hidden="true"><Icon from="👤" size={20} /></span>
                   )}
                   <span className="header-username">{user.displayName || user.email?.split('@')[0]}</span>
                 </Link>
@@ -949,7 +949,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 title={tr(lang, 'تسجيل الخروج', 'Log out', 'Déconnexion', 'Cerrar sesión')}
                 aria-label={tr(lang, 'تسجيل الخروج', 'Log out', 'Déconnexion', 'Cerrar sesión')}
               >
-                <span aria-hidden="true">🚪</span>
+                <span aria-hidden="true"><Icon from="🚪" size={20} /></span>
                 <span className="header-logout-text">{tr(lang, 'خروج', 'Logout', 'Sortir', 'Salir')}</span>
               </button>
             )}
@@ -966,7 +966,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   : tr(lang, 'الوضع الداكن', 'Dark mode', 'Mode sombre', 'Modo oscuro')
               }
             >
-              {dark ? '☀️' : '🌙'}
+              {dark ? <Icon from="☀️" size={20} /> : <Icon from="🌙" size={20} />}
             </button>
 
             {/* 4-Language Switcher Dropdown (keeps .lang class on direct child of .header-actions) */}
@@ -1027,7 +1027,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               aria-label={tr(lang, 'فتح القائمة', 'Open menu', 'Ouvrir le menu', 'Abrir menú')}
               title={tr(lang, 'أقسام الموقع الكاملة', 'All Site Sections', 'Toutes les rubriques', 'Todas las secciones')}
             >
-              <span className="hamburger-icon" aria-hidden="true">☰</span>
+              <span className="hamburger-icon" aria-hidden="true"><Icon from="☰" size={20} /></span>
               <span className="hamburger-text">{tr(lang, 'كل الأقسام', 'Menu', 'Menu', 'Menú', 'Menü')}</span>
             </button>
           </div>
@@ -1042,7 +1042,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               onClick={() => setOpenRibbonCatId(null)}
               className={({ isActive }) => `quick-ribbon-link ${isActive ? 'active' : ''}`}
             >
-              <span aria-hidden="true">🏠</span>
+              <span aria-hidden="true"><Icon from="🏠" size={18} /></span>
               <span>{tr(lang, 'الرئيسية', 'Home', 'Accueil', 'Inicio', 'Startseite')}</span>
             </NavLink>
 
@@ -1072,7 +1072,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               className={({ isActive }) => `quick-ribbon-link ${isActive ? 'active' : ''}`}
               style={{ border: '1px solid rgba(20, 184, 166, 0.45)', fontWeight: 800 }}
             >
-              <span aria-hidden="true">📚</span>
+              <span aria-hidden="true"><Icon from="📚" size={18} /></span>
               <span>{tr(lang, 'المصادر والمراجع', 'References & Sources', 'Sources & Références', 'Fuentes y Referencias', 'Quellen & Referenzen')}</span>
             </NavLink>
           </div>
@@ -1095,7 +1095,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     onClick={() => setOpenRibbonCatId(null)}
                     aria-label={tr(lang, 'إغلاق القسم', 'Close category', 'Fermer', 'Cerrar')}
                   >
-                    ✕
+                    <Icon from="✕" size={18} />
                   </button>
                 </div>
 
@@ -1161,7 +1161,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 aria-label={tr(lang, 'إغلاق القائمة', 'Close menu', 'Fermer le menu', 'Cerrar menú')}
                 title={tr(lang, 'إغلاق (Esc)', 'Close (Esc)', 'Fermer (Esc)', 'Cerrar (Esc)')}
               >
-                ✕
+                <Icon from="✕" size={18} />
               </button>
             </div>
 
@@ -1450,7 +1450,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   href={`tel:${emergency.number}`}
                   style={{ color: '#fca5a5', fontWeight: 700, textDecoration: 'none' }}
                 >
-                  🚑{' '}
+                  <Icon from="🚑" size={18} />{' '}
                   {tr(
                     lang,
                     `طوارئ الإسعاف (${emergency.flag} ${countryName}): ${emergency.number}`,
@@ -1614,7 +1614,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         <NavLink to="/complete-checkup" className="mb-nav-center-wrap">
           <div className="mb-nav-center-circle" aria-hidden="true">
-            ⚡
+            <Icon from="⚡" size={18} />
           </div>
           <span className="mb-nav-center-label">
             {tr(lang, 'افحص روشتتك', 'Check Rx')}

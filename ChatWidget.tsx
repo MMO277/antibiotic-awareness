@@ -1,4 +1,5 @@
 import { pick, tr } from './types';
+import { Icon } from './Icon';
 import { useEmergencyLocation, pickCountryName } from './emergencyLocation';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -103,6 +104,7 @@ export default function ChatWidget() {
   const { messages: msgs, setMessages: setMsgs } = useSyncedAiConversation(user?.uid);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
@@ -590,60 +592,60 @@ export default function ChatWidget() {
   return (
     <aside className="chat-widget-root" aria-label="Smart Assistant & Emergency Widget">
       {!isOpen && !sosOpen && !isOnAssistantPage && !location.pathname.startsWith('/research-study') && !location.pathname.startsWith('/admin') && (
-        <div className="floating-fab-stack">
+        <div className="fab-dock">
+          {fabOpen && (
+            <div className="fab-menu" role="menu" aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}>
+              <button
+                type="button"
+                role="menuitem"
+                className="fab-menu-item fab-menu-sos"
+                onClick={() => {
+                  setSosOpen(true);
+                  setIsOpen(false);
+                  setFabOpen(false);
+                }}
+              >
+                <Icon from="🚨" size={20} />
+                <span>
+                  <b>{isAr ? `طوارئ ${emergency.number}` : `SOS ${emergency.number}`}</b>
+                  <small>{isAr ? 'إسعاف وتوجيه عاجل' : 'Emergency guidance'}</small>
+                </span>
+              </button>
+              <Link role="menuitem" to="/scan" className="fab-menu-item" onClick={() => setFabOpen(false)}>
+                <Icon from="📷" size={20} />
+                <span>
+                  <b>{isAr ? 'مسح باركود العلبة' : 'Scan box barcode'}</b>
+                  <small>{isAr ? 'بالكاميرا' : 'With the camera'}</small>
+                </span>
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                className="fab-menu-item"
+                onClick={() => {
+                  setIsOpen(true);
+                  setSosOpen(false);
+                  setFabOpen(false);
+                }}
+              >
+                <Icon from="🤖" size={20} />
+                <span>
+                  <b>{isAr ? 'المساعد الصحي' : 'Health assistant'}</b>
+                  <small>{isAr ? 'اسأل عن دواء أو عرض' : 'Ask about a drug or symptom'}</small>
+                </span>
+              </button>
+            </div>
+          )}
           <button
             type="button"
-            className="emergency-fab"
-            onClick={() => {
-              setSosOpen(true);
-              setIsOpen(false);
-            }}
-            aria-label={tr(
-              lang,
-              `طوارئ الحساسية والإسعاف (${countryName}: ${emergency.number})`,
-              `Emergency SOS (${countryName}: ${emergency.number})`,
-              `Urgences SOS (${countryName} : ${emergency.number})`,
-              `Emergencias SOS (${countryName}: ${emergency.number})`
-            )}
+            className={`fab-single${fabOpen ? ' is-open' : ''}`}
+            onClick={() => setFabOpen((o) => !o)}
+            aria-expanded={fabOpen}
+            aria-haspopup="menu"
+            aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}
           >
-            <span className="fab-icon">🚨</span>
-            <span className="fab-label">
-              {tr(
-                lang,
-                `طوارئ ${emergency.number}`,
-                `SOS ${emergency.number}`,
-                `SOS ${emergency.number}`,
-                `SOS ${emergency.number}`
-              )}
-            </span>
-            <span className="sos-pulse-dot"></span>
-          </button>
-
-          <Link
-            to="/scan"
-            className="scan-fab"
-            aria-label={isAr ? 'مسح باركود العلبة بالكاميرا' : 'Scan Box Barcode'}
-          >
-            <span className="fab-icon">📷</span>
-            <span className="fab-label">
-              {isAr ? 'مسح باركود العلبة بالكاميرا' : 'Scan Box Barcode'}
-            </span>
-          </Link>
-
-          <button
-            type="button"
-            className="chat-fab"
-            onClick={() => {
-              setIsOpen(true);
-              setSosOpen(false);
-            }}
-            aria-label={isAr ? 'افتح المساعد الصحي الذكي' : 'Open Personal Health Assistant'}
-          >
-            <span className="fab-icon">🤖</span>
-            <span className="fab-label">
-              {isAr ? 'المساعد الصحي الذكي' : 'AI Health Assistant'}
-            </span>
-            <span className="fab-badge"></span>
+            <Icon from={fabOpen ? '✕' : '⚡'} size={20} />
+            <span>{isAr ? 'إجراءات سريعة' : 'Quick actions'}</span>
           </button>
         </div>
       )}

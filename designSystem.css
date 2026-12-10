@@ -210,3 +210,116 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
   .modern-hero { padding: var(--s8) 0 var(--s6) !important; }
   .modern-hero-title { max-width: none; }
 }
+
+/* --------------------------------------------------- one floating action dock */
+.fab-dock {
+  position: fixed;
+  inset-inline-start: 16px;
+  bottom: 16px;
+  z-index: 9060;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+.fab-single {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font: inherit;
+  font-size: var(--t-sub);
+  font-weight: 600;
+  color: var(--white);
+  background: var(--navy);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  box-shadow: var(--e3);
+  cursor: pointer;
+}
+.fab-single.is-open { background: var(--teal-dark); }
+.fab-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--e3);
+  padding: var(--s1);
+  min-width: 232px;
+}
+.fab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-xs);
+  color: var(--body);
+  font: inherit;
+  font-size: var(--t-sub);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fab-menu-item:hover { background: var(--tint); }
+.fab-menu-item span { display: grid; line-height: 1.35; }
+.fab-menu-item b { font-weight: 600; color: var(--ink); }
+.fab-menu-item small { color: var(--muted); font-size: var(--t-meta); }
+.fab-menu-item .icon { color: var(--teal-dark); }
+.fab-menu-sos .icon { color: var(--danger); }
+.fab-menu-sos b { color: var(--danger); }
+@media (max-width: 900px) {
+  .fab-dock { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ------------------------------------------- weight on the first screen */
+/* The search field is the one deliberate element above the fold: bigger than the
+   headline's neighbours, with the value line directly under it and the counts
+   pulled up to close the gap that the removed banner left. */
+.hero-live-search-form {
+  padding: 10px 10px 10px 18px !important;
+  border-radius: var(--r-md) !important;
+  min-height: 56px;
+  box-shadow: var(--e2) !important;
+}
+[dir="rtl"] .hero-live-search-form { padding: 10px 18px 10px 10px !important; }
+.hero-search-input,
+.hero-live-search-form input[type="search"] {
+  font-size: 1.02rem !important;
+  padding-block: 8px !important;
+}
+.modern-hero-sub { margin-bottom: var(--s4) !important; max-width: 56ch; }
+.hero-quick-tags { margin-top: var(--s3) !important; }
+
+/* the counts strip: white card pulled up over the hero rule so the fold has a
+   reading order instead of ending in white space */
+.hero-stats-strip, .home-stats, .stats-strip {
+  margin-top: calc(-1 * var(--s6));
+  position: relative;
+  z-index: 2;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--e1);
+}
+
+/* no gradient fills on the medicine page */
+.medicine-hero, .med-hero, .rx-hero {
+  background: var(--white) !important;
+  color: var(--body) !important;
+}
+
+/* the counts strip: a white card on the page surface, pulled up so the fold ends
+   on content instead of white space */
+.pro-metrics-strip {
+  background: var(--white) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--e1);
+  margin-top: var(--s4) !important;
+}
+.pro-metric-item strong { color: var(--navy) !important; }
+.pro-metric-item span { color: var(--muted) !important; }
