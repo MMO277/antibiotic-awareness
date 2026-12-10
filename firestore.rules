@@ -90,8 +90,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Admin-only application configuration.
+    // Previously `allow read: if true`, which made every document in this
+    // collection world readable: settings/gbridge_* (the Google app-bridge
+    // documents, whose names embed a user's email address) and
+    // settings/ai_config (the shared AI provider key, if populated).
+    // Client code must not read configuration directly any more; the AI
+    // proxy in functions/ reads its key from a Functions secret instead.
     match /settings/{docId} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 

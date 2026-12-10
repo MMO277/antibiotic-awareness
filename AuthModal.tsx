@@ -283,8 +283,6 @@ export default function AuthModal() {
     register,
     loginWithGoogle,
     loginWithNativeGoogleAccount,
-    activateAppBridgeNow,
-    needsAppBridgeActivation,
     hasNativeGoogleAccountPicker,
     triggerNativeGoogleAccountPicker,
     resetPassword,
@@ -304,50 +302,22 @@ export default function AuthModal() {
   const [resetSent, setResetSent] = useState(false);
   const [localValidationMsg, setLocalValidationMsg] = useState('');
   const [savedGoogleAccounts, setSavedGoogleAccounts] = useState<SavedGoogleAccount[]>([]);
-  const [pendingBridgeEmail, setPendingBridgeEmail] = useState<string | null>(null);
-  const [urlBridgeTargetEmail, setUrlBridgeTargetEmail] = useState<string | null>(null);
-  const [bridgeSuccessDone, setBridgeSuccessDone] = useState(false);
 
   // Lamp intro state (UPDATE 49): purely visual — never touches auth logic.
   const [stage, setStage] = useState<Stage>('lit');
   const [instant, setInstant] = useState(true);
   const pullRef = useRef<HTMLButtonElement>(null);
 
-  // Detect if opened in Chrome with ?auto_bridge_email=... from the Android App
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const targetEmail = params.get('auto_bridge_email');
-    if (targetEmail && targetEmail.includes('@')) {
-      setUrlBridgeTargetEmail(targetEmail.trim().toLowerCase());
-      markLampSeen();
-      setInstant(true);
-      setStage('lit');
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!modalOpen && !urlBridgeTargetEmail) return;
+    if (!modalOpen) return;
     markLampSeen();
     setInstant(true);
     setStage('lit');
     setSavedGoogleAccounts(getSavedDeviceGoogleAccounts());
-    setPendingBridgeEmail(null);
     void fetchCloudSyncedGoogleAccounts().then((cloudList) => {
       setSavedGoogleAccounts(cloudList);
     });
-  }, [modalOpen, urlBridgeTargetEmail]);
-
-  // Background auto-polling in the App when waiting for 1-time Website-to-App account bridge
-  useEffect(() => {
-    if (!pendingBridgeEmail || !modalOpen) return;
-    const timer = window.setInterval(() => {
-      loginWithNativeGoogleAccount({ email: pendingBridgeEmail }).catch(() => {
-        /* still waiting for 1-time link */
-      });
-    }, 2200);
-    return () => window.clearInterval(timer);
-  }, [pendingBridgeEmail, modalOpen, loginWithNativeGoogleAccount]);
+  }, [modalOpen]);
 
   useEffect(() => {
     if (stage !== 'lighting') return;
@@ -378,214 +348,6 @@ export default function AuthModal() {
     setInstant(true);
     setStage('lit');
   };
-
-  /**
-   * Special Overlay when Chrome opens with `?auto_bridge_email=...` OR when the user is already
-   * logged in on the Website and needs 1-tap activation to sync their session with the Android App!
-   * Works EVEN WHEN `modalOpen` is false (because `user` is already logged in on Chrome!).
-   */
-  if (urlBridgeTargetEmail || (user && needsAppBridgeActivation && !hasNativeGoogleAccountPicker())) {
-    const targetEmail = urlBridgeTargetEmail || user?.email || '';
-    const targetName = user?.displayName || formatDisplayNameFromEmail(targetEmail);
-    const targetPhoto = user?.photoURL || resolveGoogleAvatarUrl(targetEmail);
-
-    const handleConfirmOneTapSync = async () => {
-      setGoogleSubmitting(true);
-      const ok = await activateAppBridgeNow(targetEmail);
-      setGoogleSubmitting(false);
-      if (ok) {
-        setBridgeSuccessDone(true);
-        // Clean URL parameter
-        const cleanUrl = window.location.pathname + window.location.hash;
-        window.history.replaceState({}, document.title, cleanUrl);
-        if (urlBridgeTargetEmail) {
-          setTimeout(() => {
-            setUrlBridgeTargetEmail(null);
-          }, 2500);
-        }
-      }
-    };
-
-    if (urlBridgeTargetEmail) {
-      return (
-        <div
-          role="dialog"
-          aria-modal="true"
-          dir={isAr ? 'rtl' : 'ltr'}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000020,
-            background: 'rgba(6, 15, 28, 0.92)',
-            backdropFilter: 'blur(12px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px',
-          }}
-        >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '420px',
-              background: '#0f172a',
-              border: '2px solid #14b8a6',
-              borderRadius: '24px',
-              padding: '24px 20px',
-              textAlign: 'center',
-              color: '#fff',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.65)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-              <GoogleAccountAvatar
-                email={targetEmail}
-                photoURL={targetPhoto}
-                displayName={targetName}
-                size={64}
-              />
-            </div>
-            <h2 style={{ margin: '0 0 6px', fontSize: '1.25rem', color: '#fff' }}>
-              {bridgeSuccessDone
-                ? isAr
-                  ? '✅ تم ربط حسابك بالتطبيق بنجاح!'
-                  : '✅ Account Linked to App!'
-                : isAr
-                  ? 'تأكيد تشغيل حسابك على التطبيق'
-                  : 'Confirm Account for Mobile App'}
-            </h2>
-            <p style={{ margin: '0 0 16px', color: '#5eead4', fontWeight: 800, direction: 'ltr' }}>
-              {targetEmail}
-            </p>
-            {bridgeSuccessDone ? (
-              <p style={{ fontSize: '0.9rem', color: '#d1fae5', lineHeight: 1.6 }}>
-                {isAr
-                  ? 'ارجع الآن لتطبيق الموبايل المفتوح عندك — ستجده دخل تلقائياً بنفس حسابك وصلاحياتك!'
-                  : 'Return to your mobile app now — it is automatically signing you into your exact account!'}
-              </p>
-            ) : (
-              <>
-                <p style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '16px', lineHeight: 1.6 }}>
-                  {isAr
-                    ? 'اضغط الزر بالأسفل لتأكيد حسابك في Google لمرة واحدة فقط، وسيتم فتح نفس حسابك بكل بياناته وصلاحياته داخل التطبيق فوراً بدون أي باسورد:'
-                    : 'Tap the button below once to authorize your Google account, and your mobile app will sign into this exact account immediately:'}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleConfirmOneTapSync}
-                  disabled={googleSubmitting}
-                  style={{
-                    width: '100%',
-                    background: 'linear-gradient(90deg, #059669 0%, #0d9488 100%)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '14px',
-                    padding: '14px',
-                    fontWeight: 900,
-                    fontSize: '0.96rem',
-                    cursor: 'pointer',
-                    marginBottom: '10px',
-                  }}
-                >
-                  {googleSubmitting
-                    ? isAr
-                      ? 'جاري تأكيد الحساب...'
-                      : 'Confirming Account...'
-                    : isAr
-                      ? '✅ تأكيد وتشغيل الحساب في التطبيق الآن'
-                      : '✅ Confirm & Activate in App Now'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUrlBridgeTargetEmail(null)}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: '#94a3b8',
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isAr ? 'إغلاق' : 'Close'}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    // Floating 1-Tap Banner on the Website when user is logged in from an old session
-    if (!modalOpen) {
-      return (
-        <div
-          dir={isAr ? 'rtl' : 'ltr'}
-          style={{
-            position: 'fixed',
-            bottom: '16px',
-            insetInline: '16px',
-            maxWidth: '520px',
-            marginInline: 'auto',
-            zIndex: 9999,
-            background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-            border: '2px solid #14b8a6',
-            borderRadius: '16px',
-            padding: '12px 16px',
-            color: '#fff',
-            boxShadow: '0 16px 40px rgba(0,0,0,0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-            <GoogleAccountAvatar
-              email={targetEmail}
-              photoURL={targetPhoto}
-              displayName={targetName}
-              size={38}
-            />
-            <div style={{ fontSize: '0.8rem', lineHeight: 1.4 }}>
-              <strong style={{ display: 'block', color: '#5eead4' }}>
-                📱 {isAr ? 'مزامنة حسابك مع تطبيق الأندرويد' : 'Sync Account with Android App'}
-              </strong>
-              <span style={{ color: '#cbd5e1' }}>
-                {isAr
-                  ? 'اضغط لتفعيل الدخول المباشر بنفس حسابك في التطبيق بدون باسورد'
-                  : 'Tap once to enable 1-tap passwordless sign-in on the mobile app'}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleConfirmOneTapSync}
-            disabled={googleSubmitting}
-            style={{
-              background: '#0d9488',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '10px',
-              padding: '8px 14px',
-              fontWeight: 900,
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {googleSubmitting
-              ? isAr
-                ? 'جاري الربط...'
-                : 'Syncing...'
-              : isAr
-                ? 'تفعيل للتطبيق ✓'
-                : 'Enable for App ✓'}
-          </button>
-        </div>
-      );
-    }
-  }
 
   if (!modalOpen) return null;
 
@@ -640,7 +402,6 @@ export default function AuthModal() {
   const handleGoogleLogin = async (hintEmail?: string) => {
     clearError();
     setLocalValidationMsg('');
-    setPendingBridgeEmail(null);
     setGoogleSubmitting(true);
     try {
       let targetHint = hintEmail;
@@ -654,10 +415,6 @@ export default function AuthModal() {
       }
       await loginWithGoogle(targetHint);
     } catch (err: any) {
-      if (err?.code === 'auth/needs-one-time-web-bridge' && err?.email) {
-        setPendingBridgeEmail(err.email);
-        return;
-      }
       const msg = err?.message || String(err);
       if (
         msg.includes('missing initial state') ||
@@ -672,21 +429,6 @@ export default function AuthModal() {
       }
     } finally {
       setGoogleSubmitting(false);
-    }
-  };
-
-  const handleOpenChromeOneTimeBridge = (targetEmail: string) => {
-    const webUrl = `https://mmo277.github.io/antibiotic-awareness/?auto_bridge_email=${encodeURIComponent(targetEmail)}`;
-    if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) {
-      const intentUri = `intent://mmo277.github.io/antibiotic-awareness/?auto_bridge_email=${encodeURIComponent(targetEmail)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
-      const a = document.createElement('a');
-      a.href = intentUri;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } else {
-      window.open(webUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -912,57 +654,6 @@ export default function AuthModal() {
                   </div>
                 )}
 
-                {/* One-Time Website-to-App Account Sync Card */}
-                {pendingBridgeEmail && (
-                  <div
-                    style={{
-                      background: 'rgba(15, 23, 42, 0.96)',
-                      border: '2px solid #10b981',
-                      borderRadius: '16px',
-                      padding: '14px',
-                      marginBottom: '12px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                      <GoogleAccountAvatar
-                        email={pendingBridgeEmail}
-                        displayName={formatDisplayNameFromEmail(pendingBridgeEmail)}
-                        size={44}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <strong style={{ color: '#fff', fontSize: '0.9rem', display: 'block' }}>
-                          {formatDisplayNameFromEmail(pendingBridgeEmail)}
-                        </strong>
-                        <span style={{ color: '#6ee7b7', fontSize: '0.77rem', direction: 'ltr', display: 'block' }}>
-                          {pendingBridgeEmail}
-                        </span>
-                      </div>
-                    </div>
-                    <p style={{ fontSize: '0.8rem', color: '#cbd5e1', margin: '0 0 10px', lineHeight: 1.55 }}>
-                      {isAr
-                        ? 'لتشغيل نفس حسابك المسجل على الموقع داخل التطبيق بكامل صلاحياته وبياناته بدون كتابة باسورد، اضغط الزر الأخضر بالأسفل لتأكيده بضغطة واحدة فقط:'
-                        : 'To activate your exact website account & admin permissions inside the app without a password, tap the green button below once:'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenChromeOneTimeBridge(pendingBridgeEmail)}
-                      style={{
-                        width: '100%',
-                        background: 'linear-gradient(90deg, #059669 0%, #0d9488 100%)',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: '12px',
-                        padding: '12px 14px',
-                        fontWeight: 900,
-                        fontSize: '0.88rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      ✅ {isAr ? 'تأكيد وتشغيل حساب الموقع بضغطة واحدة' : '1-Tap Confirm Website Account'}
-                    </button>
-                  </div>
-                )}
-
                 <button
                   type="button"
                   className="auth-google"
@@ -986,7 +677,7 @@ export default function AuthModal() {
             )}
 
             {/* Error Alert */}
-            {errorMessage && !pendingBridgeEmail && (
+            {errorMessage && (
               <div className="auth-error" role="alert">
                 ⚠️ {errorMessage}
               </div>

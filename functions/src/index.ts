@@ -20,6 +20,7 @@
 import * as crypto from 'crypto';
 import * as admin from 'firebase-admin';
 import { onRequest } from 'firebase-functions/v2/https';
+import { mintCustomTokenFromGoogle } from './googleSignIn';
 import { defineSecret } from 'firebase-functions/params';
 import {
   enforcePrivacyPreservingRateLimit,
@@ -978,3 +979,7 @@ export const exportResearchStudyData = onRequest(FUNCTION_OPTIONS, async (req, r
     });
   }
 });
+
+// Google sign-in for the Android app: verifies a device Google credential and returns a
+// Firebase custom token. Replaces the removed email-derived password bridge.
+export { mintCustomTokenFromGoogle };

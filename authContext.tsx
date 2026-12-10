@@ -17,15 +17,50 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   signInWithPopup,
-  reauthenticateWithPopup,
   signInWithCredential,
-  linkWithCredential,
-  EmailAuthProvider,
+  signInWithCustomToken,
   GoogleAuthProvider,
   browserPopupRedirectResolver,
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, configured } from './firebase';
+
+/**
+ * Base URL of the auth Cloud Functions. The same deployment as the research functions is
+ * fine; the only endpoint used here is `mintCustomTokenFromGoogle`.
+ */
+const AUTH_FUNCTIONS_URL = String(
+  (import.meta.env?.VITE_AUTH_FUNCTIONS_URL || import.meta.env?.VITE_RESEARCH_FUNCTIONS_URL) || ''
+).replace(/\/+$/, '');
+
+/**
+ * Exchanges a Google credential obtained on the device for a Firebase custom token.
+ * The Cloud Function verifies the Google token with Google and mints the token, so no
+ * password exists anywhere and nothing derived from the user's email is stored.
+ */
+export async function exchangeGoogleTokenForCustomToken(params: {
+  idToken?: string | null;
+  accessToken?: string | null;
+  email?: string | null;
+}): Promise<string | null> {
+  if (!AUTH_FUNCTIONS_URL) return null;
+  try {
+    const res = await fetch(`${AUTH_FUNCTIONS_URL}/mintCustomTokenFromGoogle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idToken: params.idToken || undefined,
+        accessToken: params.accessToken || undefined,
+        email: params.email || undefined,
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.customToken === 'string' && data.customToken ? data.customToken : null;
+  } catch {
+    return null;
+  }
+}
 
 export type AuthMode = 'login' | 'register' | 'forgot';
 export type Role = 'owner' | 'admin' | 'reviewer' | 'editor' | 'viewer';
@@ -72,27 +107,6 @@ export function formatDisplayNameFromEmail(email: string): string {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
-}
-
-export function computeFirebaseAppBridgeSecret(email: string): string {
-  const clean = email.trim().toLowerCase();
-  let h1 = 0x811c9dc5;
-  let h2 = 0x1000193;
-  for (let i = 0; i < clean.length; i++) {
-    const c = clean.charCodeAt(i);
-    h1 ^= c;
-    h1 = Math.imul(h1, 0x01000193);
-    h2 ^= c * (i + 17);
-    h2 = Math.imul(h2, 0x5bd1e995);
-  }
-  const hex1 = (h1 >>> 0).toString(16).padStart(8, '0');
-  const hex2 = (h2 >>> 0).toString(16).padStart(8, '0');
-  return `Aa#GBridge_${hex1}_${hex2}!2026`;
-}
-
-export function getEmailBridgeDocId(email: string): string {
-  const clean = email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-  return `gbridge_${clean.slice(0, 60)}`;
 }
 
 export function getSavedDeviceGoogleAccounts(): SavedGoogleAccount[] {
@@ -227,8 +241,6 @@ export interface AuthContextType {
   register: (email: string, password: string, displayName?: string, rememberMe?: boolean) => Promise<void>;
   loginWithGoogle: (loginHintEmail?: string) => Promise<void>;
   loginWithNativeGoogleAccount: (profile: NativePickedGoogleProfile) => Promise<void>;
-  activateAppBridgeNow: (hintEmail?: string) => Promise<boolean>;
-  needsAppBridgeActivation: boolean;
   hasNativeGoogleAccountPicker: () => boolean;
   triggerNativeGoogleAccountPicker: () => Promise<string | null>;
   logout: () => Promise<void>;
@@ -256,8 +268,6 @@ const AuthContext = createContext<AuthContextType>({
   register: async () => {},
   loginWithGoogle: async () => {},
   loginWithNativeGoogleAccount: async () => {},
-  activateAppBridgeNow: async () => false,
-  needsAppBridgeActivation: false,
   hasNativeGoogleAccountPicker: () => false,
   triggerNativeGoogleAccountPicker: async () => null,
   logout: async () => {},
@@ -303,10 +313,10 @@ export function translateAuthError(errCode: string, isAr = true): string {
       return isAr ? 'تم إغلاق نافذة اختيار الحساب.' : 'Account selector was closed.';
     case 'auth/popup-blocked':
       return isAr ? 'المتصفح منع النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة.' : 'Popup was blocked by the browser. Please allow popups.';
-    case 'auth/needs-one-time-web-bridge':
+    case 'auth/native-google-token-failed':
       return isAr
-        ? 'لتشغيل نفس حسابك المسجل على الموقع داخل التطبيق بدون باسورد، اضغط الزر الأخضر بالأسفل لتأكيده بضغطة واحدة فقط.'
-        : 'To use your exact website Google account inside the app without a password, tap the green button below once.';
+        ? 'تعذر إكمال تسجيل الدخول بحساب Google من داخل التطبيق. افتح الموقع في المتصفح وسجّل الدخول بحساب Google مرة واحدة، ثم أعد المحاولة. لا تُستخدم أي كلمات مرور في هذه الطريقة.'
+        : 'Could not complete Google sign-in inside the app. Open the website in a browser and sign in with Google once, then try again. No passwords are involved in this flow.';
     default:
       return isAr ? 'حدث خطأ في المصادقة. يُرجى إعادة المحاولة.' : 'Authentication error occurred. Please try again.';
   }
@@ -322,7 +332,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<AuthMode>('login');
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
-  const [needsAppBridgeActivation, setNeedsAppBridgeActivation] = useState(false);
 
   useEffect(() => {
     try {
@@ -331,100 +340,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Publishes the user's real Google Account card (Photo, Name, Email, UID) + OAuth tokens
-   * to `settings/gbridge_{email}` and `settings/google_app_accounts_list` (which have `allow read: if true`
-   * in `firestore.rules`) AND links `EmailAuthProvider` so the Android App signs into the EXACT SAME `uid`!
+   * Remembers the signed-in Google account on THIS device only.
+   *
+   * The previous implementation published the account, and a password derived from the
+   * user's email address, to a world-readable Firestore collection so the Android app could
+   * pick the session up. That made every account takeoverable from a known email address,
+   * so the whole bridge is gone: nothing about the account leaves the device, and no
+   * password is derived, linked or stored anywhere.
    */
-  const syncGoogleBridgeToFirestore = async (
-    firebaseUser: User,
-    oauthIdToken?: string | null,
-    oauthAccessToken?: string | null
-  ): Promise<boolean> => {
+  const rememberDeviceAccount = async (firebaseUser: User): Promise<boolean> => {
     const email = firebaseUser.email?.trim().toLowerCase();
     if (!email) return false;
-
-    const googlePhoto =
-      firebaseUser.photoURL ||
-      firebaseUser.providerData?.find((p) => p?.photoURL)?.photoURL ||
-      resolveGoogleAvatarUrl(email);
-    const googleName =
-      firebaseUser.displayName ||
-      firebaseUser.providerData?.find((p) => p?.displayName)?.displayName ||
-      formatDisplayNameFromEmail(email);
-
-    let linkedOk = (firebaseUser.providerData || []).some(
-      (p) => p?.providerId === 'password'
-    );
-
-    if (!linkedOk) {
-      try {
-        const secret = computeFirebaseAppBridgeSecret(email);
-        const cred = EmailAuthProvider.credential(email, secret);
-        await linkWithCredential(firebaseUser, cred);
-        linkedOk = true;
-        setNeedsAppBridgeActivation(false);
-      } catch (err: any) {
-        if (err?.code === 'auth/provider-already-linked' || err?.code === 'auth/credential-already-in-use') {
-          linkedOk = true;
-          setNeedsAppBridgeActivation(false);
-        } else if (err?.code === 'auth/requires-recent-login') {
-          // Session on website is >5 mins old; flag so user can 1-click refresh it
-          setNeedsAppBridgeActivation(true);
-        }
-      }
-    } else {
-      setNeedsAppBridgeActivation(false);
-    }
-
-    // Save account metadata locally on this device only (never overwrite passportShares or public settings)
     saveDeviceGoogleAccount({
       email,
-      displayName: googleName,
+      displayName: firebaseUser.displayName || formatDisplayNameFromEmail(email),
       uid: firebaseUser.uid,
-      photoURL: googlePhoto,
+      photoURL: resolveGoogleAvatarUrl(email, firebaseUser.photoURL),
       lastUsedAt: Date.now(),
     });
-
-    return linkedOk || Boolean(oauthIdToken || oauthAccessToken);
-  };
-
-  /**
-   * 1-Tap activation from the Website/Chrome that refreshes the Google OAuth token
-   * and links the account so the Android App immediately logs into the exact same `uid`.
-   */
-  const activateAppBridgeNow = async (hintEmail?: string): Promise<boolean> => {
-    if (!configured || !auth) return false;
-    try {
-      await setPersistence(auth, browserLocalPersistence);
-      const provider = new GoogleAuthProvider();
-      const targetEmail = hintEmail || auth.currentUser?.email || '';
-      if (targetEmail) {
-        provider.setCustomParameters({ login_hint: targetEmail.trim().toLowerCase() });
-      } else {
-        provider.setCustomParameters({ prompt: 'select_account' });
-      }
-
-      let cred;
-      if (auth.currentUser && (!hintEmail || auth.currentUser.email?.toLowerCase() === hintEmail.toLowerCase())) {
-        try {
-          cred = await reauthenticateWithPopup(auth.currentUser, provider, browserPopupRedirectResolver);
-        } catch {
-          cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
-        }
-      } else {
-        cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
-      }
-
-      const oauthCred = GoogleAuthProvider.credentialFromResult(cred);
-      if (cred.user) {
-        await syncGoogleBridgeToFirestore(cred.user, oauthCred?.idToken, oauthCred?.accessToken);
-        setNeedsAppBridgeActivation(false);
-        return true;
-      }
-    } catch (err) {
-      console.warn('Could not activate app bridge:', err);
-    }
-    return false;
+    return true;
   };
 
   const syncUserRoleInBackground = async (uid: string, currentUser?: User | null) => {
@@ -522,7 +456,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             lastUsedAt: Date.now(),
           });
           // Sync after role is loaded so Admin/Owner permissions in Firestore `settings` are active
-          void syncGoogleBridgeToFirestore(currentUser);
+          void rememberDeviceAccount(currentUser);
         }
       } else {
         setUser(null);
@@ -714,7 +648,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // Step 2: If we have a Google idToken or accessToken (from Android AccountManager or Chrome Bridge), sign in directly!
+    // Step 1b: nothing yet, so ask the device to pick a Google account and try again.
+    if (!profile.idToken && !nativeAccessToken && hasNativeGoogleAccountPicker()) {
+      const picked = await triggerNativeGoogleAccountPicker();
+      if (picked) {
+        const tokenAfterPick = await tryGetNativeTokenForEmail(cleanEmail);
+        if (tokenAfterPick) {
+          nativeAccessToken = tokenAfterPick;
+        }
+      }
+    }
+
+    // Step 2: sign in with the real Google credential supplied by the device account picker.
     if (profile.idToken || nativeAccessToken) {
       try {
         const credential = GoogleAuthProvider.credential(
@@ -722,137 +667,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           nativeAccessToken || undefined
         );
         const cred = await signInWithCredential(auth, credential);
-        await syncGoogleBridgeToFirestore(cred.user, profile.idToken, nativeAccessToken);
+        await rememberDeviceAccount(cred.user);
         setGuestModeActive(false);
         setIsGuest(false);
         closeAuthModal();
         return;
       } catch (credErr) {
-        console.warn('Direct OAuth credential sign-in fallback:', credErr);
+        console.warn('Direct Google credential sign-in failed, trying the server exchange:', credErr);
       }
     }
 
-    // Step 3: Check Firestore `settings/gbridge_{email}` (readable by `allow read: if true`) for a fresh synced OAuth token from the Website!
-    if (db) {
+    // Step 3: the same Google token is verified server-side and exchanged for a Firebase
+    // custom token. This replaces the old email-derived password bridge: no password is
+    // created, linked or stored, and nothing about the account is readable by other people.
+    const customToken = await exchangeGoogleTokenForCustomToken({
+      idToken: profile.idToken,
+      accessToken: nativeAccessToken,
+      email: cleanEmail,
+    });
+    if (customToken) {
       try {
-        const bridgeSnap = await getDoc(doc(db, 'settings', getEmailBridgeDocId(cleanEmail)));
-        if (bridgeSnap.exists()) {
-          const bData = bridgeSnap.data();
-          if (bData?.oauthIdToken || bData?.oauthAccessToken) {
-            try {
-              const cloudCred = GoogleAuthProvider.credential(
-                bData.oauthIdToken || null,
-                bData.oauthAccessToken || undefined
-              );
-              const cred = await signInWithCredential(auth, cloudCred);
-              await syncGoogleBridgeToFirestore(cred.user, bData.oauthIdToken, bData.oauthAccessToken);
-              setGuestModeActive(false);
-              setIsGuest(false);
-              closeAuthModal();
-              return;
-            } catch {
-              /* Token may have expired after 1 hour; proceed to Step 4 password bridge */
-            }
-          }
-        }
-      } catch {
-        /* ignore offline */
-      }
-    }
-
-    // Step 4: Sign in silently to the REAL Firebase Auth account using the linked App Bridge Secret!
-    const bridgeSecret = computeFirebaseAppBridgeSecret(cleanEmail);
-    try {
-      const cred = await signInWithEmailAndPassword(auth, cleanEmail, bridgeSecret);
-      const googlePhoto =
-        cred.user.photoURL ||
-        cred.user.providerData?.find((p) => p?.photoURL)?.photoURL ||
-        profile.photoURL ||
-        resolveGoogleAvatarUrl(cleanEmail);
-      const googleName =
-        cred.user.displayName ||
-        cred.user.providerData?.find((p) => p?.displayName)?.displayName ||
-        profile.displayName ||
-        formatDisplayNameFromEmail(cleanEmail);
-
-      if (!cred.user.displayName || !cred.user.photoURL) {
-        await updateProfile(cred.user, {
-          displayName: googleName,
-          photoURL: googlePhoto,
-        }).catch(() => {});
-      }
-
-      saveDeviceGoogleAccount({
-        email: cleanEmail,
-        displayName: googleName,
-        uid: cred.user.uid,
-        photoURL: googlePhoto,
-        lastUsedAt: Date.now(),
-      });
-
-      setGuestModeActive(false);
-      setIsGuest(false);
-      closeAuthModal();
-      return;
-    } catch (signInErr: any) {
-      const errCode = signInErr?.code || '';
-
-      // Step 5: Try creating if this Google email has never been registered on the Website yet
-      if (
-        errCode === 'auth/user-not-found' ||
-        errCode === 'auth/invalid-credential' ||
-        errCode === 'auth/wrong-password'
-      ) {
-        try {
-          const created = await createUserWithEmailAndPassword(auth, cleanEmail, bridgeSecret);
-          const googlePhoto = profile.photoURL || resolveGoogleAvatarUrl(cleanEmail);
-          const googleName = profile.displayName || formatDisplayNameFromEmail(cleanEmail);
-          await updateProfile(created.user, {
-            displayName: googleName,
-            photoURL: googlePhoto,
+        const cred = await signInWithCustomToken(auth, customToken);
+        if (!cred.user.displayName || !cred.user.photoURL) {
+          await updateProfile(cred.user, {
+            displayName:
+              cred.user.displayName || profile.displayName || formatDisplayNameFromEmail(cleanEmail),
+            photoURL:
+              cred.user.photoURL || profile.photoURL || resolveGoogleAvatarUrl(cleanEmail),
           }).catch(() => {});
-
-          saveDeviceGoogleAccount({
-            email: cleanEmail,
-            displayName: googleName,
-            uid: created.user.uid,
-            photoURL: googlePhoto,
-            lastUsedAt: Date.now(),
-          });
-
-          setGuestModeActive(false);
-          setIsGuest(false);
-          closeAuthModal();
-          return;
-        } catch {
-          // Account ALREADY exists in Firebase from the Website!
-          if (!hasNativeGoogleAccountPicker()) {
-            const provider = new GoogleAuthProvider();
-            provider.setCustomParameters({ login_hint: cleanEmail });
-            const popCred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
-            const oauthCred = GoogleAuthProvider.credentialFromResult(popCred);
-            await syncGoogleBridgeToFirestore(
-              popCred.user,
-              oauthCred?.idToken,
-              oauthCred?.accessToken
-            );
-            setGuestModeActive(false);
-            setIsGuest(false);
-            closeAuthModal();
-            return;
-          }
-
-          const bridgeNeededErr = new Error('auth/needs-one-time-web-bridge') as any;
-          bridgeNeededErr.code = 'auth/needs-one-time-web-bridge';
-          bridgeNeededErr.email = cleanEmail;
-          setError('auth/needs-one-time-web-bridge');
-          throw bridgeNeededErr;
         }
+        await rememberDeviceAccount(cred.user);
+        setGuestModeActive(false);
+        setIsGuest(false);
+        closeAuthModal();
+        return;
+      } catch (customErr) {
+        console.warn('Custom token sign-in failed:', customErr);
       }
-
-      setError(errCode || 'auth/unknown');
-      throw signInErr;
     }
+
+    // Nothing left can authenticate this account on the device, and guessing is not an
+    // option. Fail closed with a clear message instead of falling back to a password.
+    setError('auth/native-google-token-failed');
+    const failedErr = new Error('auth/native-google-token-failed') as Error & { code?: string };
+    failedErr.code = 'auth/native-google-token-failed';
+    throw failedErr;
   };
 
   const login = async (email: string, password: string, rememberMe = true) => {
@@ -945,14 +804,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
-      const oauthCred = GoogleAuthProvider.credentialFromResult(cred);
 
       if (cred.user) {
-        await syncGoogleBridgeToFirestore(
-          cred.user,
-          oauthCred?.idToken,
-          oauthCred?.accessToken
-        );
+        await rememberDeviceAccount(cred.user);
         if (cred.user.email) {
           saveDeviceGoogleAccount({
             email: cred.user.email.toLowerCase(),
@@ -1023,8 +877,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         loginWithGoogle,
         loginWithNativeGoogleAccount,
-        activateAppBridgeNow,
-        needsAppBridgeActivation,
         hasNativeGoogleAccountPicker,
         triggerNativeGoogleAccountPicker,
         logout,
