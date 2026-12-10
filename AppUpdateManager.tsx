@@ -3,7 +3,6 @@ import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, configured } from './firebase';
 import { useLang } from './i18n';
 import { useAuth } from './authContext';
-import { APK_DIRECT_DOWNLOAD_URL } from './InstallPrompt';
 
 export interface AppVersionManifest {
   buildId: string;
@@ -256,10 +255,8 @@ export default function AppUpdateManager() {
       /* ignore */
     }
 
-    // If the update explicitly requires downloading a new native APK binary, trigger APK download too
-    if (activeManifest.requiresNewApk) {
-      window.open(APK_DIRECT_DOWNLOAD_URL, '_blank');
-    }
+    // The APK is dropped: a manifest that asks for a new native binary has nothing
+    // to download any more, so the update is just the web build.
 
     setTimeout(() => {
       window.location.reload();

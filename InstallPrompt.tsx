@@ -9,8 +9,9 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const DISMISS_KEY = 'pwa-install-dismissed';
-export const APK_DIRECT_DOWNLOAD_URL =
-  'https://github.com/MMO277/antibiotic-awareness/releases/latest/download/Antibiotic-Awareness.apk';
+// The Android APK is dropped: this is a web/PWA product only. Kept as an empty
+// constant so older imports fail closed instead of pointing at a release.
+export const APK_DIRECT_DOWNLOAD_URL = '';
 
 function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -47,7 +48,8 @@ export default function InstallPrompt() {
     };
   }, []);
 
-  // Hide inside the native Android APK or when already dismissed/installed
+  // Hide inside the native container, on the assistant, when dismissed/installed,
+  // and whenever the browser is not offering a web install: no APK to fall back on.
   if (pathname === '/assistant') return null;
   if (isNativePlatform() || installed || hidden) return null;
 
@@ -65,25 +67,15 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div className="install-strip" role="region" aria-label={ar ? 'تحميل التطبيق' : 'Download the app'}>
+    <div className="install-strip" role="region" aria-label={ar ? 'تثبيت التطبيق' : 'Install the app'}>
       <p className="install-strip-text">
         {ios
           ? (ar ? 'على iPhone/iPad: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».' : 'On iPhone/iPad: tap Share, then Add to Home Screen.')
-          : (ar ? 'حمّل تطبيق الأندرويد (APK) لتنبيهات الجرعات والوصول السريع.' : 'Get the Android app (APK) for dose reminders and quick access.')}
+          : (ar ? 'ثبّت الموقع على شاشتك للوصول السريع وتنبيهات الجرعات.' : 'Install the site for quick access and dose reminders.')}
       </p>
       <div className="install-strip-actions">
-        {!ios && (
-          <a
-            className="install-strip-primary"
-            href={APK_DIRECT_DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {ar ? 'تحميل APK' : 'Download APK'}
-          </a>
-        )}
         {deferred && (
-          <button type="button" className="install-strip-ghost" onClick={install}>
+          <button type="button" className="install-strip-primary" onClick={install}>
             {ar ? 'تثبيت ويب' : 'Install web'}
           </button>
         )}

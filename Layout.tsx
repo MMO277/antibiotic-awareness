@@ -903,7 +903,6 @@ export default function Layout({ children }: { children: ReactNode }) {
             <div className="hdr-acct" ref={acctMenuRef}>
               <button
                 type="button"
-                ref={hamburgerBtnRef}
                 className={`hdr-icon-btn hdr-acct-btn${acctMenuOpen ? ' is-open' : ''}`}
                 onClick={() => setAcctMenuOpen((v) => !v)}
                 aria-haspopup="menu"
@@ -934,17 +933,6 @@ export default function Layout({ children }: { children: ReactNode }) {
                     <b>{user ? user.displayName || user.email?.split('@')[0] : tr(lang, 'زائر', 'Guest', 'Invité', 'Invitado')}</b>
                     <span>{user ? user.email : tr(lang, 'مش مسجل دخول', 'Not signed in', 'Non connecté', 'Sin sesión')}</span>
                   </div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="hdr-acct-item hdr-acct-all"
-                    onClick={() => {
-                      setAcctMenuOpen(false);
-                      openDrawer();
-                    }}
-                  >
-                    {tr(lang, 'كل الأقسام', 'All sections', 'Toutes les rubriques', 'Todas las secciones')}
-                  </button>
                   {user ? (
                     <>
                       <Link
@@ -1024,6 +1012,25 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <circle cx="14.8" cy="12.1" r=".95" fill="currentColor" stroke="none" />
               </svg>
             </Link>
+
+            {/* All sections: one control, opens the full list */}
+            <button
+              type="button"
+              ref={hamburgerBtnRef}
+              className="hdr-icon-btn hdr-more-btn"
+              onClick={openDrawer}
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen && !drawerClosing}
+              aria-controls="site-sections-drawer"
+              aria-label={tr(lang, 'كل الأقسام', 'All sections', 'Toutes les rubriques', 'Todas las secciones')}
+              title={tr(lang, 'كل الأقسام', 'All sections', 'Toutes les rubriques', 'Todas las secciones')}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.2" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="12" cy="18.8" r="1.7" />
+              </svg>
+            </button>
 
             {/* 4-Language Switcher Dropdown (keeps .lang class on direct child of .header-actions) */}
           </div>
