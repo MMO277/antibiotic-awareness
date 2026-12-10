@@ -136,17 +136,64 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Learning-analytics collections: read-only for admins, no client writes.
-    // Previously `create, update: if true`, which let anyone rewrite any pair's scores.
+    // Learning-analytics collections: the Learn page writes these from the browser and the
+    // payloads carry no personal data (topic id, scores, event type, timestamps). Instead of
+    // `if true`, every write has to match the exact shape the app sends.
+    function validAssessmentPairCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['topicId', 'createdMs', 'preScore', 'preTotal', 'status', 'timestamp'])
+          && d.topicId is string && d.topicId.size() > 0 && d.topicId.size() <= 100
+          && d.createdMs is int
+          && d.createdMs > request.time.toMillis() - 86400000
+          && d.createdMs < request.time.toMillis() + 86400000
+          && d.preScore is int && d.preScore >= 0 && d.preScore <= 100
+          && d.preTotal is int && d.preTotal > 0 && d.preTotal <= 100
+          && d.preScore <= d.preTotal
+          && d.status == 'started'
+          && d.timestamp == request.time;
+    }
+
+    // Completing a pair is an update of the document the same browser just created: it may add
+    // the post scores and flip status started -> completed, and cannot touch the pre-test data.
+    function validAssessmentPairComplete() {
+      let d = request.resource.data;
+      let p = resource.data;
+      return p.status == 'started'
+          && d.diff(p).affectedKeys().hasOnly(['postScore', 'postTotal', 'scoreDelta', 'improved', 'completedMs', 'status', 'updatedAt'])
+          && d.topicId == p.topicId && d.preScore == p.preScore && d.preTotal == p.preTotal && d.createdMs == p.createdMs
+          && d.postScore is int && d.postScore >= 0 && d.postScore <= 100
+          && d.postTotal is int && d.postTotal > 0 && d.postTotal <= 100
+          && d.postScore <= d.postTotal
+          && d.scoreDelta is int && d.scoreDelta >= -100 && d.scoreDelta <= 100
+          && d.improved is bool
+          && d.completedMs is int
+          && d.completedMs > request.time.toMillis() - 86400000
+          && d.completedMs < request.time.toMillis() + 86400000
+          && d.status == 'completed'
+          && d.updatedAt == request.time;
+    }
+
+    function validLearningEventCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['eventType', 'topicId', 'createdMs', 'timestamp'])
+          && d.eventType in ['lesson_start', 'lesson_complete', 'quiz_start', 'quiz_complete']
+          && d.topicId is string && d.topicId.size() > 0 && d.topicId.size() <= 100
+          && d.createdMs is int
+          && d.createdMs > request.time.toMillis() - 86400000
+          && d.createdMs < request.time.toMillis() + 86400000
+          && d.timestamp == request.time;
+    }
+
     match /assessmentPairs/{id} {
-      allow create, update: if false;
+      allow create: if validAssessmentPairCreate();
+      allow update: if validAssessmentPairComplete();
       allow read, delete: if isAdmin();
     }
 
     match /learningAnalytics/{id} {
-      allow create: if false;
-      allow read, delete: if isAdmin();
+      allow create: if validLearningEventCreate();
       allow update: if false;
+      allow read, delete: if isAdmin();
     }
 
     // A quiz result is the owner's own data. Previously any signed-in user could read
