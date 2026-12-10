@@ -1,0 +1,158 @@
+/* ---------------------------------------------------------------------------
+   Design tokens and component shapes for the whole app.
+
+   The palette is taken from the DAWAYA design system so the two projects read as
+   related work: the same navy, the same neutral ramp, the same spacing and radius
+   scales. The brand hue is DAWAYA's blue rather than its green, so this project
+   keeps its own identity, and the semantic colours stay separate from the brand.
+   Loaded after styles.css, so these values win.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* brand and ink */
+  --navy: #101e36;
+  --blue: #0a6b7c;
+  --teal: #0a6b7c;          /* brand, remapped from the old teal */
+  --teal-dark: #07515e;
+  --brand-tint: #e7f1f3;
+  --ink: #132234;
+  --body: #33434f;
+  --muted: #5a6c7e;
+
+  /* surfaces and lines */
+  --canvas: #f6f8fa;
+  --white: #ffffff;
+  --tint: #f1f4f8;
+  --line: #e3e8ef;
+  --line-2: #cfd8e3;
+
+  /* semantic, kept distinct from the brand */
+  --danger: #b3261e;
+  --danger-tint: #fceeec;
+  --warn-bg: #fbf4e4;
+  --warn-line: #e4c77c;
+  --warn-ink: #7a5200;
+  --ok: #0a7c5a;
+  --ok-tint: #eaf3ef;
+  --sand: #d2d1a3;
+
+  /* spacing, radius, elevation */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px;
+  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --e1: 0 1px 2px rgba(16, 30, 54, .06);
+  --e2: 0 2px 8px rgba(16, 30, 54, .08);
+  --e3: 0 10px 30px rgba(6, 15, 29, .12);
+
+  /* type scale, one per script */
+  --t-display: clamp(1.6rem, 3.2vw + 1rem, 2.35rem);
+  --t-h1: clamp(1.4rem, 1.4vw + 1rem, 1.75rem);
+  --t-h2: 1.125rem;
+  --t-h3: 1rem;
+  --t-body: .95rem;
+  --t-sub: .875rem;
+  --t-meta: .78rem;
+  --lh-ar-body: 1.8;
+  --lh-ar-head: 1.4;
+  --lh-latin-body: 1.6;
+}
+
+body {
+  color: var(--body);
+  background: var(--canvas);
+  line-height: var(--lh-ar-body);
+}
+h1 { font-size: var(--t-h1); line-height: var(--lh-ar-head); color: var(--navy); }
+h2 { font-size: var(--t-h2); line-height: var(--lh-ar-head); color: var(--navy); }
+h3 { font-size: var(--t-h3); line-height: var(--lh-ar-head); color: var(--navy); }
+/* Arabic must not be letter-spaced: it breaks the joining of letters. */
+html[lang="ar"] body { letter-spacing: 0; }
+html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"] body {
+  line-height: var(--lh-latin-body);
+  letter-spacing: -.005em;
+}
+
+/* one icon family: no emoji in chrome, and a fixed box so baselines line up */
+.icon { width: 1.15em; height: 1.15em; }
+
+/* ------------------------------------------------------------------ buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font: inherit; font-weight: 600; text-decoration: none;
+  background: var(--teal); color: var(--white);
+  border: 1px solid var(--teal); border-radius: var(--r-sm);
+  padding: 9px 16px; min-height: 40px; cursor: pointer;
+  box-shadow: none; transition: background .15s ease, border-color .15s ease;
+}
+.btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.btn.ghost { background: transparent; color: var(--teal-dark); border-color: var(--line-2); }
+.btn.ghost:hover { background: var(--brand-tint); border-color: var(--teal); }
+.btn.light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, .55); }
+.btn.light:hover { background: rgba(255, 255, 255, .1); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: var(--white); }
+.btn.small { padding: 5px 12px; min-height: 32px; font-size: var(--t-sub); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ------------------------------------------------------------------- chips */
+.chip {
+  font: inherit; font-size: var(--t-sub);
+  padding: 6px 12px; border: 1px solid var(--line-2); background: var(--white);
+  border-radius: var(--r-xs); color: var(--body); cursor: pointer;
+}
+.chip:hover { border-color: var(--teal); color: var(--teal-dark); }
+.chip.on { background: var(--brand-tint); border-color: var(--teal); color: var(--teal-dark); font-weight: 600; }
+
+/* ------------------------------------------------------------------- cards */
+.card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: var(--s4); box-shadow: var(--e1);
+}
+.card.link { border-inline-start: 3px solid var(--teal); }
+.card.link:hover { background: var(--white); border-color: var(--line-2); box-shadow: var(--e2); }
+
+.badge {
+  display: inline-block; font-size: var(--t-meta); font-weight: 600;
+  padding: 2px 8px; border-radius: var(--r-xs);
+  border: 1px solid var(--line-2); background: var(--tint); color: var(--muted);
+}
+.badge.approved { background: var(--ok-tint); color: var(--ok); border-color: #bfe0d3; }
+.badge.pending_review { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+
+/* -------------------------------------------------------------------- hero */
+/* Editorial, not a banner: a headline on the page surface, one search field. */
+.hero {
+  background: var(--white);
+  color: var(--body);
+  padding-block: var(--s12) var(--s8);
+  border-bottom: 1px solid var(--line);
+}
+.hero h1 { color: var(--navy); font-size: var(--t-display); max-width: 26ch; margin-bottom: var(--s3); }
+.hero p { color: var(--body); max-width: 62ch; }
+
+/* ------------------------------------------------------- the section ribbon */
+/* A tab bar, not a row of pills: text, one weight change, one rule under the
+   active tab. */
+.quick-ribbon-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; color: #c3d0de;
+  padding: 10px 10px; font: inherit; font-size: var(--t-sub);
+  box-shadow: none; cursor: pointer;
+}
+.quick-ribbon-link:hover { color: var(--white); background: transparent; }
+.quick-ribbon-link.active,
+.quick-ribbon-link.is-open { color: var(--white); border-bottom-color: var(--sand); font-weight: 600; background: transparent; }
+.ribbon-group-count {
+  font-size: var(--t-meta); font-weight: 500; color: var(--muted);
+  background: rgba(255, 255, 255, .1); border-radius: var(--r-xs);
+  padding: 0 5px; line-height: 1.5;
+}
+.quick-ribbon-link.active .ribbon-group-count { color: #dbe6ef; }
+.ribbon-group-caret { font-size: .62rem; opacity: .6; }
+
+/* ------------------------------------------------------------------- mobile */
+@media (max-width: 640px) {
+  :root { --t-display: 1.55rem; --t-h1: 1.3rem; }
+  .hero { padding-block: var(--s8) var(--s6); }
+  .card { padding: var(--s3); }
+  .btn { min-height: 42px; }
+}

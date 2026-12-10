@@ -2,6 +2,7 @@ import AppUpdateManager, { triggerUpdateCheckerManually } from "./AppUpdateManag
 import OnboardingTour, { triggerOnboardingTourManually } from "./OnboardingTour";
 import { GlobalPhoneAlarmOverlay } from './SmartDoseAlarmCard';
 import { lazy, Suspense, ReactNode, useRef, useEffect, useState } from 'react';
+import { Icon } from './Icon';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLang, SUPPORTED_LANGS } from './i18n';
 import { Lang, localizeFallbackText, tr } from './types';
@@ -1056,7 +1057,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   onClick={() => setOpenRibbonCatId((prev) => (prev === cat.id ? null : cat.id))}
                   className={`quick-ribbon-link quick-ribbon-group-btn${hasActiveChild ? ' active' : ''}${isOpen ? ' is-open' : ''}`}
                 >
-                  <span aria-hidden="true">{cat.icon}</span>
+                  <span aria-hidden="true"><Icon from={cat.icon} size={18} /></span>
                   <span>{cat.shortTitle}</span>
                   <span className="ribbon-group-count" aria-hidden="true">{cat.items.length}</span>
                   <span className={`ribbon-group-caret${isOpen ? ' open' : ''}`} aria-hidden="true">▾</span>
@@ -1082,7 +1083,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <div className="wrap ribbon-dropdown-inner">
                 <div className="ribbon-dropdown-header">
                   <div className="ribbon-dropdown-title-group">
-                    <span className="ribbon-dropdown-icon" aria-hidden="true">{activeRibbonCategory.icon}</span>
+                    <span className="ribbon-dropdown-icon" aria-hidden="true"><Icon from={activeRibbonCategory.icon} size={20} /></span>
                     <div>
                       <b className="ribbon-dropdown-title">{activeRibbonCategory.title}</b>
                       <span className="ribbon-dropdown-sub">{activeRibbonCategory.subtitle}</span>
@@ -1108,7 +1109,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                         onClick={() => setOpenRibbonCatId(null)}
                         className={`ribbon-sub-item${active ? ' active' : ''}`}
                       >
-                        <span className="ribbon-sub-icon" aria-hidden="true">{subItem.icon}</span>
+                        <span className="ribbon-sub-icon" aria-hidden="true"><Icon from={subItem.icon} size={18} /></span>
                         <span className="ribbon-sub-text">{subItem.key ? t(subItem.key) : subItem.shortLabel}</span>
                         <span className="ribbon-sub-arrow" aria-hidden="true">{pageDir === 'rtl' ? '←' : '→'}</span>
                       </NavLink>
@@ -1237,7 +1238,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       onClick={() => toggleDrawerGroup(cat.id)}
                       aria-expanded={isOpen}
                     >
-                      <span className="item-icon group-icon" aria-hidden="true">{cat.icon}</span>
+                      <span className="item-icon group-icon" aria-hidden="true"><Icon from={cat.icon} size={20} /></span>
                       <div className="drawer-group-text">
                         <span className="drawer-group-title">{cat.title}</span>
                         <small className="drawer-group-sub">{cat.subtitle}</small>
@@ -1257,7 +1258,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                               `drawer-item drawer-sub-item ${isActive || isRouteMatchingItem(item.to, pathname) ? 'active' : ''}`
                             }
                           >
-                            <span className="item-icon sub-icon" aria-hidden="true">{item.icon}</span>
+                            <span className="item-icon sub-icon" aria-hidden="true"><Icon from={item.icon} size={18} /></span>
                             <span className="item-title">{item.key ? t(item.key) : item.shortLabel}</span>
                             <span className="item-arrow" aria-hidden="true">{pageDir === 'rtl' ? '←' : '→'}</span>
                           </NavLink>
