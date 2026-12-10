@@ -8,10 +8,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid && uid.size() > 0;
     }
 
+    // A share only counts while it is still inside its window. The previous version
+    // only checked `expiresAt > 0`, so a share that expired stayed readable forever.
     function isPassportActivelyShared(uid) {
       return exists(/databases/$(database)/documents/passportShares/$(uid))
           && get(/databases/$(database)/documents/passportShares/$(uid)).data.expiresAt is number
-          && get(/databases/$(database)/documents/passportShares/$(uid)).data.expiresAt > 0;
+          && get(/databases/$(database)/documents/passportShares/$(uid)).data.expiresAt > request.time.toMillis();
     }
 
     function validUserDocWrite() {
@@ -122,8 +124,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Legacy pre-study survey collection. The study now writes only through the trusted
+    // backend, so no client may create here any more.
     match /researchResponses/{id} {
-      allow create: if true;
+      allow create: if false;
       allow read, update, delete: if isAdmin();
     }
 
@@ -132,20 +136,24 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Learning-analytics collections: read-only for admins, no client writes.
+    // Previously `create, update: if true`, which let anyone rewrite any pair's scores.
     match /assessmentPairs/{id} {
-      allow create, update: if true;
+      allow create, update: if false;
       allow read, delete: if isAdmin();
     }
 
     match /learningAnalytics/{id} {
-      allow create: if true;
+      allow create: if false;
       allow read, delete: if isAdmin();
       allow update: if false;
     }
 
+    // A quiz result is the owner's own data. Previously any signed-in user could read
+    // every result (names, uid, score) by querying the collection directly.
     match /quizResults/{resultId} {
       allow create: if true;
-      allow read: if request.auth != null;
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if false;
     }
 
@@ -275,7 +283,8 @@ service cloud.firestore {
     // passportShares: المريض يتحكم في مشاركة بطاقته (يسمح بالقراءة للزائر فقط إذا كانت المشاركة مفعّلة ولم تنتهِ صلاحيتها)
     match /passportShares/{uid} {
       allow read, write: if isOwner(uid);
-      allow get: if resource.data.expiresAt is number && resource.data.expiresAt > 0;
+      // Expired shares must stop being readable, so compare against the request clock.
+      allow get: if resource.data.expiresAt is number && resource.data.expiresAt > request.time.toMillis();
     }
 
     // سجل الوصول — فرعي تحت passportShares
