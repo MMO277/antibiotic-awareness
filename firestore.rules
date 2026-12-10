@@ -152,7 +152,7 @@ service cloud.firestore {
     // A quiz result is the owner's own data. Previously any signed-in user could read
     // every result (names, uid, score) by querying the collection directly.
     match /quizResults/{resultId} {
-      allow create: if true;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
       allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if false;
     }
