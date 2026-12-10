@@ -42,3 +42,20 @@
 4. ادخل على تبويب **Actions** → **Deploy to GitHub Pages** → **Run workflow**.
 
 بمجرد ما يخلص، افتح صفحة الدراسة البحثية وهتلاقيها شغالة 100% في `test_mode` بدون Blaze وبدون فيزا!
+
+---
+
+## الـ Worker الثاني: بروكسي المساعد (بدون مفتاح في المتصفح)
+
+`cloudflare-worker/assistant-worker.js` هو البروكسي اللي بيتكلم مع Gemini بدل المتصفح.
+المتصفح مبقاش فيه أي مفتاح: بيبعت طلب `generateContent` عادي للـ Worker، والـ Worker بيحط
+المفتاح من السرّ `GEMINI_API_KEY` ويرجّع رد Google زي ما هو.
+
+النشر: نفس خطوات Cloudflare (Workers & Pages → Import a repository → Root directory
+`cloudflare-worker` → Deploy)، مع تغيير الـ entry point لـ `assistant-worker.js`، وإضافة
+السرّ `GEMINI_API_KEY` من Settings → Variables and Secrets.
+
+الرابط المستخدم في الكود: `https://antibiotic-assistant.mo2.workers.dev` (ثابت في
+`geminiApi.ts` كـ `AI_PROXY_URL`، أو من `VITE_AI_PROXY_URL` وقت البناء).
+الـ CORS مقفول على `https://mmo277.github.io` فقط، والموديل الافتراضي `gemini-3.5-flash-lite`.
+فحص سريع: `GET /health` بيرجّع `{"ok":true,"keyConfigured":true}`.
