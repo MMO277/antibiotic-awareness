@@ -923,3 +923,7 @@ header.top .quick-ribbon-wrap { display: none !important; }
     max-width: calc(100vw - 246px) !important;
   }
 }
+
+/* The dropdown must paint above the page content, not behind it. */
+header.top { z-index: 300 !important; }
+header.top .hdr-acct-menu { z-index: 310 !important; }
