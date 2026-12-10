@@ -1,22 +1,8 @@
 name: Build Android APK
 on:
+  # Manual only. The Android build is dropped: the product is web and PWA, and no
+  # push or tag may publish an APK release again. Kept dormant, not deleted.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'capacitor.config.ts'
-      - '.github/workflows/build-apk.yml'
-      - 'nativeAlarmService.ts'
-      - 'authContext.tsx'
-      - 'AuthModal.tsx'
-      - 'Layout.tsx'
-      - 'Home.tsx'
-      - 'i18n.tsx'
-      - 'index.html'
-      - 'public/**'
-      - '*.png'
-      - '*.svg'
-      - 'package.json'
 
 permissions:
   contents: write
