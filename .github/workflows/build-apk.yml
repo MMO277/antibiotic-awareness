@@ -901,12 +901,78 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Android APK with Gradle
+      - name: Decode release signing keystore
+        env:
+          ANDROID_KEYSTORE_PASSPHRASE: ${{ secrets.ANDROID_KEYSTORE_PASSPHRASE }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_PASSPHRASE" ]; then
+            echo "::error::ANDROID_KEYSTORE_PASSPHRASE is not set. Refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+            -pass env:ANDROID_KEYSTORE_PASSPHRASE \
+            -in android-signing/release.keystore.enc \
+            -out "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore"
+          echo "Release keystore decrypted ($(wc -c < "$RUNNER_TEMP/release.keystore") bytes)."
+
+      - name: Configure release signing in Gradle
+        run: |
+          python3 - << 'PYEOF'
+          import re
+
+          path = "android/app/build.gradle"
+          src = open(path, encoding="utf-8").read()
+
+          # The release APK carries its own version so it can sit next to the
+          # older v1.0.0 download instead of replacing it.
+          src = re.sub(r"versionCode\s+\d+", "versionCode 2", src, count=1)
+          src = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.1.0"', src, count=1)
+
+          if "releaseSigning" not in src:
+              signing = (
+                  "android {\n"
+                  "    signingConfigs {\n"
+                  "        releaseSigning {\n"
+                  "            storeFile file(System.getenv(\"ANDROID_KEYSTORE_PATH\"))\n"
+                  "            storePassword System.getenv(\"ANDROID_KEYSTORE_PASSWORD\")\n"
+                  "            keyAlias System.getenv(\"ANDROID_KEY_ALIAS\")\n"
+                  "            keyPassword System.getenv(\"ANDROID_KEY_PASSWORD\")\n"
+                  "        }\n"
+                  "    }"
+              )
+              head, sep, tail = src.partition("android {")
+              src = head + signing + sep[len("android {"):] + tail
+
+          if "signingConfig signingConfigs.releaseSigning" not in src:
+              bt = src.find("buildTypes {")
+              if bt < 0:
+                  raise SystemExit("buildTypes block not found in android/app/build.gradle")
+              rel = src.find("release {", bt)
+              if rel < 0:
+                  raise SystemExit("release buildType not found in android/app/build.gradle")
+              insert_at = src.find("\n", rel) + 1
+              src = src[:insert_at] + "            signingConfig signingConfigs.releaseSigning\n" + src[insert_at:]
+
+          open(path, "w", encoding="utf-8").write(src)
+          print("patched android/app/build.gradle")
+          PYEOF
+          grep -n -E "versionCode|versionName" android/app/build.gradle
+          grep -n -A6 "signingConfigs" android/app/build.gradle
+          grep -n -B3 -A6 "signingConfig signingConfigs.releaseSigning" android/app/build.gradle
+
+      - name: Build signed release APK with Gradle
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSPHRASE }}
+          ANDROID_KEY_ALIAS: antibiotic-release
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSPHRASE }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Antibiotic-Awareness.apk
+          ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Antibiotic-Awareness.apk
+          keytool -printcert -jarfile ../Antibiotic-Awareness.apk | grep -E "SHA1:|SHA256:|Owner:" || echo "Could not read the APK signing certificate with keytool (no v1 signature)."
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
@@ -919,13 +985,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.0.0 Antibiotic-Awareness.apk --repo "${{ github.repository }}" --clobber
+          # The v1.0.0 release and its APK are never touched: this build goes to
+          # its own tag with its own file name, so both downloads keep working.
+          cp Antibiotic-Awareness.apk Antibiotic-Awareness-1.1.0.apk
+          if gh release view v1.1.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.1.0 Antibiotic-Awareness-1.1.0.apk --repo "${{ github.repository }}" --clobber
           else
-            gh release create v1.0.0 Antibiotic-Awareness.apk \
+            gh release create v1.1.0 Antibiotic-Awareness-1.1.0.apk \
               --repo "${{ github.repository }}" \
               --target "${{ github.sha }}" \
-              --title "تطبيق التوعية بالمضادات الحيوية للأندرويد (Official Android APK)" \
-              --notes "النسخة الرسمية الهجينة لتطبيق التوعية بالمضادات الحيوية (.APK): تسجيل جوجل بضغطة واحدة من حسابات الهاتف، وجولة تعريفية، وتشغيل أوفلاين من الصفر." \
+              --title "تطبيق التوعية بالمضادات الحيوية للأندرويد 1.1.0 (توقيع إصدار ثابت)" \
+              --notes "نسخة 1.1.0 موقعة بمفتاح الإصدار الثابت، وهو ما يجعل تسجيل الدخول بجوجل يعمل بشكل مستمر. نسخة 1.0.0 باقية كما هي." \
               --latest
           fi
