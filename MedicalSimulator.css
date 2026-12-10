@@ -232,7 +232,7 @@
 
 .ms-top-btn:hover,
 .ms-top-btn.active {
-  background: #0e9aa7;
+  background: #0a6b7c;
   border-color: #38bdf8;
   color: #ffffff;
 }
@@ -615,7 +615,7 @@
 }
 
 .ms-hint-dismiss {
-  background: #0e9aa7;
+  background: #0a6b7c;
   color: #ffffff;
   border: none;
   border-radius: 8px;

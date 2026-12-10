@@ -122,7 +122,7 @@ export default function OneClickCheckup() {
     }
     return {
       level: 'safe' as const,
-      color: '#0d9488',
+      color: '#0a6b7c',
       bg: '#f0fdfa',
       labelAr: 'آمن للاستخدام القياسي (Green / Safe)',
       labelEn: 'Green / Safe for Standard Dosing',
@@ -368,8 +368,8 @@ export default function OneClickCheckup() {
                   width: '100%',
                   maxWidth: '330px',
                   background: 'linear-gradient(135deg, #ffffff 0%, #f1f5f9 80%)',
-                  border: '2px solid #0d9488',
-                  borderRight: '18px solid #0d9488',
+                  border: '2px solid #0a6b7c',
+                  borderRight: '18px solid #0a6b7c',
                   borderRadius: '14px',
                   padding: '16px 18px',
                   boxShadow: '0 14px 28px rgba(13, 148, 136, 0.16)',
@@ -377,7 +377,7 @@ export default function OneClickCheckup() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0d9488', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0a6b7c', textTransform: 'uppercase' }}>
                     {activePkg?.manufacturer || 'EDA Verified'}
                   </div>
                   <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0f172a', marginTop: '2px' }}>
@@ -402,7 +402,7 @@ export default function OneClickCheckup() {
                 </div>
                 <div
                   style={{
-                    background: '#0d9488',
+                    background: '#0a6b7c',
                     color: '#fff',
                     padding: '10px 12px',
                     borderRadius: '10px',
@@ -454,7 +454,7 @@ export default function OneClickCheckup() {
                       type="button"
                       onClick={() => setIntervalHours(h)}
                       style={{
-                        background: intervalHours === h ? '#0d9488' : '#e2e8f0',
+                        background: intervalHours === h ? '#0a6b7c' : '#e2e8f0',
                         color: intervalHours === h ? '#fff' : '#334155',
                         border: 'none',
                         borderRadius: '6px',
@@ -477,7 +477,7 @@ export default function OneClickCheckup() {
                     width: '96px',
                     height: '96px',
                     borderRadius: '50%',
-                    border: '6px solid #0d9488',
+                    border: '6px solid #0a6b7c',
                     background: '#fff',
                     display: 'flex',
                     flexDirection: 'column',
@@ -503,7 +503,7 @@ export default function OneClickCheckup() {
                       <span
                         key={t}
                         style={{
-                          background: idx === 0 ? '#0d9488' : '#1e293b',
+                          background: idx === 0 ? '#0a6b7c' : '#1e293b',
                           color: '#fff',
                           padding: '5px 11px',
                           borderRadius: '99px',
@@ -652,7 +652,7 @@ export default function OneClickCheckup() {
                 </b>
                 <span
                   style={{
-                    background: '#0d9488',
+                    background: '#0a6b7c',
                     color: '#fff',
                     padding: '5px 14px',
                     borderRadius: '99px',
@@ -694,7 +694,7 @@ export default function OneClickCheckup() {
                   <Link
                     to="/cost-saver"
                     className="btn small"
-                    style={{ background: '#0d9488', color: '#fff', borderRadius: '10px', fontWeight: 800 }}
+                    style={{ background: '#0a6b7c', color: '#fff', borderRadius: '10px', fontWeight: 800 }}
                   >
                     {tr(lang, 'عرض كل المثائل ←', 'Switch & Save →')}
                   </Link>

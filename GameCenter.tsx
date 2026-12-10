@@ -74,7 +74,7 @@ export const GAME_CENTER_REGISTRY: GameRegistryItem[] = [
     ctaAr: 'ادخل أكاديمية التمريض 3D (10 سيناريوهات) 🎓',
     ctaEn: 'Launch Nurse Academy 3D (10 Scenarios) 🎓',
     accentColor: '#0284c7',
-    secondaryColor: '#0d9488',
+    secondaryColor: '#0a6b7c',
     visualType: 'nurse3d',
     category: '3d-simulation',
   },
@@ -145,7 +145,7 @@ export const GAME_CENTER_REGISTRY: GameRegistryItem[] = [
     controlsEn: 'Mobile: Virtual Joystick + Interact/Inspect Button | Desktop: WASD / Arrows + E Key',
     ctaAr: 'ابدأ المحاكاة والمستويات العشرة 🏥',
     ctaEn: 'Launch 3D Simulator (10 Levels + 5 Scenarios) 🏥',
-    accentColor: '#0e9aa7',
+    accentColor: '#0a6b7c',
     secondaryColor: '#0284c7',
     visualType: 'simulator3d',
     category: '3d-simulation',
@@ -254,7 +254,7 @@ export const GAME_CENTER_REGISTRY: GameRegistryItem[] = [
     ctaAr: 'ابدأ تحدي الهروب من المختبر 3D 🔐',
     ctaEn: 'Play Escape the Lab 3D 🔐',
     accentColor: '#059669',
-    secondaryColor: '#0d9488',
+    secondaryColor: '#0a6b7c',
     visualType: 'escape3d',
     category: '3d-simulation',
   },
@@ -396,7 +396,7 @@ export default function GameCenter() {
                     <g transform="translate(80, 44)">
                       <rect x="0" y="10" width="46" height="34" rx="6" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
                       <line x1="8" y1="20" x2="36" y2="20" stroke="#0284c7" strokeWidth="2.2" />
-                      <line x1="8" y1="28" x2="30" y2="28" stroke="#0d9488" strokeWidth="2.2" />
+                      <line x1="8" y1="28" x2="30" y2="28" stroke="#0a6b7c" strokeWidth="2.2" />
                       <circle cx="38" cy="34" r="5" fill="#22c55e" />
                     </g>
                     <g transform="translate(162, 34)">

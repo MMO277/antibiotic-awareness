@@ -23,7 +23,7 @@ export interface ScheduleMedRow {
   color: string;
 }
 
-const ROW_COLORS = ['#0e9aa7', '#15803d', '#4f46e5', '#d97706', '#be123c'];
+const ROW_COLORS = ['#0a6b7c', '#15803d', '#4f46e5', '#d97706', '#be123c'];
 
 const MEAL_RULE_LABELS: Record<MealInstructionKey, Bi> = {
   after_meal: {
@@ -254,7 +254,7 @@ export default function DailyScheduleGenerator() {
     // Header gradient banner
     const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
     grad.addColorStop(0, '#072a40');
-    grad.addColorStop(1, '#0e9aa7');
+    grad.addColorStop(1, '#0a6b7c');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, headerHeight);
 
@@ -538,7 +538,7 @@ export default function DailyScheduleGenerator() {
             <button
               type="button"
               className="btn small"
-              style={{ background: '#0e9aa7' }}
+              style={{ background: '#0a6b7c' }}
               onClick={handleDownloadPngImage}
             >
               📥 {tr(lang, 'تحميل الجدول كصورة (PNG)', 'Download Image (PNG)')}

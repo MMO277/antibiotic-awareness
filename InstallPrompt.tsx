@@ -63,6 +63,7 @@ export default function InstallPrompt() {
   return (
     <div
       role="dialog"
+      className="install-prompt"
       aria-label={ar ? 'تثبيت وتحميل التطبيق' : 'Install & Download App'}
       style={{
         position: 'fixed', insetInline: 12, bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 9999,
@@ -74,7 +75,7 @@ export default function InstallPrompt() {
       <div style={{ flex: '1 1 200px' }}>
         {ios
           ? (ar ? 'على iPhone/iPad: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».' : 'On iPhone/iPad: tap Share, then “Add to Home Screen”.')
-          : (ar ? '📱 حمّل تطبيق الأندرويد الرسمي (APK) لتنبيهات الجرعات والوصول السريع:' : '📱 Download the official Android App (APK) for exact dose alarms & quick access:')}
+          : (ar ? 'حمّل تطبيق الأندرويد الرسمي (APK) لتنبيهات الجرعات والوصول السريع:' : 'Download the official Android App (APK) for exact dose alarms & quick access:')}
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         {!ios && (

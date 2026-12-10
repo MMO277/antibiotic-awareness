@@ -59,11 +59,11 @@ export function PublicPartnerCard({
 
   const borderTopStyle =
     disp.cardDesign === 'featured_teal'
-      ? '4px solid #0d9488'
+      ? '4px solid #0a6b7c'
       : disp.cardDesign === 'highlight_navy'
       ? '4px solid #0284c7'
       : isFeatured
-      ? '4px solid #0d9488'
+      ? '4px solid #0a6b7c'
       : '3px solid var(--line, #cbd5e1)';
 
   const govLabels = partner.supportedGovernorates
@@ -227,7 +227,7 @@ export function PublicPartnerCard({
           <div style={{ flex: 1 }}>
             <h3 style={{ margin: 0, fontSize: '1.12rem' }}>{displayName}</h3>
             {tagline ? (
-              <p className="small" style={{ margin: '2px 0 0', color: '#0d9488', fontWeight: 600 }}>
+              <p className="small" style={{ margin: '2px 0 0', color: '#0a6b7c', fontWeight: 600 }}>
                 {tagline}
               </p>
             ) : (
@@ -366,7 +366,7 @@ export function PublicPartnerCard({
             target="_blank"
             rel="noopener noreferrer"
             className="btn small"
-            style={{ flex: '1 1 auto', textAlign: 'center', background: '#0d9488' }}
+            style={{ flex: '1 1 auto', textAlign: 'center', background: '#0a6b7c' }}
           >
              {ctaText} ↗
           </a>
@@ -376,7 +376,7 @@ export function PublicPartnerCard({
           <button
             type="button"
             className="btn small"
-            style={{ flex: '1 1 auto', background: '#0d9488' }}
+            style={{ flex: '1 1 auto', background: '#0a6b7c' }}
             onClick={() => onOrderOrInquire(partner)}
           >
              {ctaText}

@@ -77,7 +77,7 @@
 }
 
 .gc-filter-btn.active {
-  background: #0e9aa7;
+  background: #0a6b7c;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(14, 154, 167, 0.35);
 }
@@ -104,7 +104,7 @@
 .gc-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 32px rgba(14, 154, 167, 0.14);
-  border-color: var(--gc-accent, #0e9aa7);
+  border-color: var(--gc-accent, #0a6b7c);
 }
 
 .gc-card-visual {
@@ -241,7 +241,7 @@
   margin: 0;
   font-weight: 600;
   font-size: 0.95rem;
-  color: var(--gc-accent, #0e9aa7);
+  color: var(--gc-accent, #0a6b7c);
 }
 
 .gc-card-desc {
@@ -276,7 +276,7 @@
   height: 18px;
   border-radius: 50%;
   background: rgba(14, 154, 167, 0.15);
-  color: var(--gc-accent, #0e9aa7);
+  color: var(--gc-accent, #0a6b7c);
   font-weight: 800;
   font-size: 0.75rem;
   flex-shrink: 0;
@@ -310,7 +310,7 @@
   width: 100%;
   padding: 13px 20px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--gc-accent, #0e9aa7), var(--gc-secondary, #0284c7));
+  background: linear-gradient(135deg, var(--gc-accent, #0a6b7c), var(--gc-secondary, #0284c7));
   color: #ffffff;
   font-weight: 700;
   font-size: 1rem;
@@ -326,7 +326,7 @@
 }
 
 .gc-stewardship-banner {
-  border-inline-start: 5px solid var(--teal, #0e9aa7);
+  border-inline-start: 5px solid var(--teal, #0a6b7c);
 }
 
 .gc-stewardship-grid {

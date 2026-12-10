@@ -476,7 +476,7 @@ export default function PartnerManagementCenter({
             labelAr:'شركاء موثقون',
             labelEn: 'Verified Partners',
             val: kpis.verified,
-            color: '#0d9488',
+            color: '#0a6b7c',
             icon: '🛡️',
           },
           {
@@ -701,7 +701,7 @@ export default function PartnerManagementCenter({
                 <button
                   type="button"
                   className="btn"
-                  style={{ marginTop: '8px', background: '#0d9488' }}
+                  style={{ marginTop: '8px', background: '#0a6b7c' }}
                   onClick={() => {
                     setEditingPartner(null);
                     setIsCreatingNew(true);

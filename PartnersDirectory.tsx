@@ -458,7 +458,7 @@ export default function PartnersDirectoryPage() {
                         {isAr ? b.nameAr : b.nameEn}
                       </h3>
                       {parentPartner && (
-                        <div className="small" style={{ color: '#0d9488', fontWeight: 700 }}>
+                        <div className="small" style={{ color: '#0a6b7c', fontWeight: 700 }}>
                           {isAr ? parentPartner.nameAr : parentPartner.nameEn}
                         </div>
                       )}
@@ -517,7 +517,7 @@ export default function PartnersDirectoryPage() {
           ) : (
             <div className="stack" style={{ gap: '12px' }}>
               {orders.map((ord) => (
-                <div key={ord.id} className="subcard stack" style={{ borderInlineStart: '4px solid #0d9488' }}>
+                <div key={ord.id} className="subcard stack" style={{ borderInlineStart: '4px solid #0a6b7c' }}>
                   <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <b dir="ltr">{ord.orderNumber}</b> —{' '}
@@ -628,7 +628,7 @@ export function PartnerPublicProfilePage() {
       </div>
 
       {/* Partner Profile Hero Card */}
-      <section className="card stack" style={{ borderTop: '4px solid #0d9488', gap: '16px' }}>
+      <section className="card stack" style={{ borderTop: '4px solid #0a6b7c', gap: '16px' }}>
         {partner.display.showCoverImage && partner.coverImageUrl && (
           <div
             style={{
@@ -713,7 +713,7 @@ export function PartnerPublicProfilePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn"
-                  style={{ background: '#0d9488' }}
+                  style={{ background: '#0a6b7c' }}
                 >
                    
                   {isAr
@@ -941,7 +941,7 @@ export function PublicPartnerPlacementSection({
   // linking to the Partner & Pharmacy Network Directory without any fake/hardcoded companies.
   if (matchingPartners.length === 0) {
     return (
-      <section className="card highlight-card" style={{ borderTop: '3px solid #0d9488' }}>
+      <section className="card highlight-card" style={{ borderTop: '3px solid #0a6b7c' }}>
         <div
           className="row wrapRow"
           style={{ justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
@@ -963,7 +963,7 @@ export function PublicPartnerPlacementSection({
                 : 'Explore participating pharmacies, nearby branches in your governorate, and our "Find This Medication" network.'}
             </p>
           </div>
-          <Link to="/partners" className="btn" style={{ background: '#0d9488' }}>
+          <Link to="/partners" className="btn" style={{ background: '#0a6b7c' }}>
              {tr(lang,'افتح دليل الشركاء والصيدليات ←','Open Partner Directory →')}
           </Link>
         </div>
@@ -972,7 +972,7 @@ export function PublicPartnerPlacementSection({
   }
 
   return (
-    <section className="card highlight-card stack" style={{ borderTop: '4px solid #0d9488', gap: '14px' }}>
+    <section className="card highlight-card stack" style={{ borderTop: '4px solid #0a6b7c', gap: '14px' }}>
       <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
         <div>
           <span className="badge" style={{ background: '#ccfbf1', color: '#0f766e', fontWeight: 700 }}>

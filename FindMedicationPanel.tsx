@@ -213,7 +213,7 @@ export function PartnerMedicationOrderModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn"
-                  style={{ background: '#0d9488' }}
+                  style={{ background: '#0a6b7c' }}
                 >
                    {isAr ?'المتابعة لبوابة الصيدلية الخارجية المعتمدة ↗':'Proceed to Partner Checkout ↗'}
                 </a>
@@ -417,7 +417,7 @@ export function PartnerMedicationOrderModal({
               <button type="button" className="btn ghost" onClick={onClose}>
                 {isAr ? 'إلغاء' : 'Cancel'}
               </button>
-              <button type="submit" className="btn" disabled={submitting} style={{ background: '#0d9488' }}>
+              <button type="submit" className="btn" disabled={submitting} style={{ background: '#0a6b7c' }}>
                 {submitting
                   ? isAr
                     ? 'جارٍ الإرسال...'
@@ -498,7 +498,7 @@ export default function FindMedicationPanel({
     <section
       className="card highlight-card stack"
       style={{
-        borderTop: '4px solid #0d9488',
+        borderTop: '4px solid #0a6b7c',
         background: 'linear-gradient(180deg, rgba(13, 148, 136, 0.05) 0%, var(--card-bg, #fff) 100%)',
         gap: '14px',
       }}
@@ -568,7 +568,7 @@ export default function FindMedicationPanel({
           </div>
           <div>
             <b>3⃣ {isAr ?'التركيز الدقيق:':'Strength:'} </b>
-            <span dir="ltr" style={{ fontWeight: 700, color: '#0369a1' }}>
+            <span dir="ltr" style={{ fontWeight: 700, color: 'var(--badge-blue)' }}>
               {selectedProduct.strength}
             </span>
           </div>
@@ -695,7 +695,7 @@ export default function FindMedicationPanel({
                     borderTop:
                       evalResult.stockStatus === 'in_stock_verified'
                         ? '3px solid #16a34a'
-                        : '3px solid #0d9488',
+                        : '3px solid #0a6b7c',
                     justifyContent: 'space-between',
                     gap: '10px',
                   }}
@@ -802,7 +802,7 @@ export default function FindMedicationPanel({
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn small"
-                          style={{ flex: 1, textAlign: 'center', background: '#0d9488' }}
+                          style={{ flex: 1, textAlign: 'center', background: '#0a6b7c' }}
                         >
                            {isAr ?'اطلب من موقع الصيدلية ↗':'Order via Partner ↗'}
                         </a>

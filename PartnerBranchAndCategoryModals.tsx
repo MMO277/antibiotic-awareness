@@ -214,7 +214,7 @@ export function PartnerBranchManagerModal({
 
         {/* Add/Edit Branch Form */}
         {editingBranch && (
-          <form className="subcard stack" onSubmit={handleSaveBranch} style={{ border: '2px solid #0d9488' }}>
+          <form className="subcard stack" onSubmit={handleSaveBranch} style={{ border: '2px solid #0a6b7c' }}>
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <b>
                 {isNewBranch
@@ -593,7 +593,7 @@ export function PartnerCategoryManagerModal({
     descriptionAr: '',
     descriptionEn: '',
     icon: '🏥',
-    color: '#0d9488',
+    color: '#0a6b7c',
     displayOrder: categories.length + 1,
     active: true,
     isPharmacyType: false,
@@ -712,7 +712,7 @@ export function PartnerCategoryManagerModal({
         </div>
 
         {editingCat && (
-          <form className="subcard stack" onSubmit={handleSave} style={{ border: '2px solid #0d9488' }}>
+          <form className="subcard stack" onSubmit={handleSave} style={{ border: '2px solid #0a6b7c' }}>
             <div
               style={{
                 display: 'grid',

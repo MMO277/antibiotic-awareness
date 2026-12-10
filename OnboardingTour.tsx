@@ -398,7 +398,7 @@ export default function OnboardingTour() {
             onClick={handleNext}
             style={{
               flex: 2,
-              background: `linear-gradient(90deg, ${currentStep.accentColor} 0%, #0d9488 100%)`,
+              background: `linear-gradient(90deg, ${currentStep.accentColor} 0%, #0a6b7c 100%)`,
               color: '#0f172a',
               border: 'none',
               borderRadius: '14px',

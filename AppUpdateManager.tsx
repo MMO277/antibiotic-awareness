@@ -322,7 +322,7 @@ export default function AppUpdateManager() {
             maxWidth: '460px',
             marginInline: 'auto',
             zIndex: 10090,
-            background: 'linear-gradient(90deg, #059669 0%, #0d9488 100%)',
+            background: 'linear-gradient(90deg, #059669 0%, #0a6b7c 100%)',
             color: '#fff',
             borderRadius: '16px',
             padding: '14px 18px',

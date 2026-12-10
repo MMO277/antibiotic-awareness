@@ -14,14 +14,14 @@ export default function QRBlock({ id, name }: { id: string; name: string }) {
     <div
       className="card stack center"
       style={{
-        background: '#f8fafc',
-        border: '1px solid #e2e8f0',
+        background: 'var(--tint)',
+        border: '1px solid var(--line)',
         borderRadius: '12px',
         padding: '14px',
         maxWidth: '240px',
       }}
     >
-      <h4 style={{ margin: '0 0 8px', fontSize: '0.9rem', color: '#0b3c5d' }}>
+      <h4 style={{ margin: '0 0 8px', fontSize: '0.9rem', color: 'var(--ink)' }}>
         📱 {isAr ? 'امسح لفتح النشرة على الموبايل' : 'Scan to open on mobile'}
       </h4>
       <img

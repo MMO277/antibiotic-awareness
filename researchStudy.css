@@ -128,7 +128,7 @@
 }
 
 .rs-step-item.active {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
   background: var(--tint, #eaf6f8);
   color: var(--navy, #0b3c5d);
   font-weight: 700;
@@ -155,7 +155,7 @@
 }
 
 .rs-step-item.active .rs-step-num {
-  background: var(--teal, #0e9aa7);
+  background: var(--teal, #0a6b7c);
   color: #ffffff;
 }
 
@@ -174,7 +174,7 @@
   padding: 12px 15px;
   border-radius: 12px;
   background: var(--tint, #eaf6f8);
-  border: 1.5px solid var(--teal, #0e9aa7);
+  border: 1.5px solid var(--teal, #0a6b7c);
   margin-bottom: 16px;
 }
 
@@ -239,7 +239,7 @@
 }
 
 .rs-check-card.checked {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
   background: var(--tint, #eaf6f8);
 }
 
@@ -248,7 +248,7 @@
   height: 20px;
   margin-top: 2px;
   flex-shrink: 0;
-  accent-color: var(--teal, #0e9aa7);
+  accent-color: var(--teal, #0a6b7c);
 }
 
 /* Question Cards */
@@ -271,7 +271,7 @@
 }
 
 .rs-question-card.answered {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
 }
 
 .rs-question-card.missing {
@@ -309,11 +309,11 @@
 }
 
 .rs-option-label:hover {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
 }
 
 .rs-option-label.selected {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
   background: var(--tint, #eaf6f8);
   font-weight: 600;
 }
@@ -323,7 +323,7 @@
   height: 19px;
   margin: 0;
   flex-shrink: 0;
-  accent-color: var(--teal, #0e9aa7);
+  accent-color: var(--teal, #0a6b7c);
 }
 
 .rs-option-key {
@@ -362,7 +362,7 @@
 
 .rs-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--teal, #0e9aa7), var(--ok, #0a7c5a));
+  background: linear-gradient(90deg, var(--teal, #0a6b7c), var(--ok, #0a7c5a));
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -386,7 +386,7 @@
 }
 
 .rs-module-tab.active {
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
   background: var(--tint, #eaf6f8);
   color: var(--navy, #0b3c5d);
 }

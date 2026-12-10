@@ -1,5 +1,6 @@
 import { PersonaType } from './SmartPersonaAndSpotlight';
 import { Icon } from './Icon';
+import DawayaPromo from './DawayaPromo';
 import { PublicPartnerPlacementSection } from './PartnersDirectory';
 import { CSSProperties, FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -20,6 +21,16 @@ const EgyptResistanceMap = lazy(() => import('./EgyptResistanceMap'));
 const GlobalSpotlightModal = lazy(() =>
   import('./SmartPersonaAndSpotlight').then((m) => ({ default: m.GlobalSpotlightModal }))
 );
+
+const BADGE_VAR: Record<string, string> = {
+  '#0a6b7c': '--badge-teal', '#16a34a': '--badge-green', '#d97706': '--badge-amber',
+  '#dc2626': '--badge-red', '#15803d': '--badge-green', '#0284c7': '--badge-blue',
+  '#7c3aed': '--badge-violet', '#059669': '--badge-emerald', '#4f46e5': '--badge-indigo',
+};
+const badgeColor = (c: string) => {
+  const v = BADGE_VAR[(c || '').toLowerCase()];
+  return v ? `var(${v}, ${c})` : c;
+};
 
 export default function Home() {
   const { t, lang } = useLang();
@@ -130,7 +141,7 @@ export default function Home() {
         'تعارضات الأدوية + البديل الأرخص + جدول 24 ساعة في شاشة واحدة',
         'Interactions + cheaper generic + 24h dose clock in one screen'
       ),
-      color: '#0d9488',
+      color: '#0a6b7c',
     },
     {
       to: '/cost-saver',
@@ -214,7 +225,7 @@ export default function Home() {
         'صمم جدول مواعيد أدويتك كصورة ملونة جاهزة للطباعة أو واتساب',
         'Create a color-coded schedule card to save or share on WhatsApp'
       ),
-      color: '#0d9488',
+      color: '#0a6b7c',
     },
     {
       to: '/tracker',
@@ -238,7 +249,7 @@ export default function Home() {
         'تجول داخل المستشفى ثلاثي الأبعاد واختبر قراراتك الطبية',
         'Explore the 3D hospital ward and solve clinical scenarios'
       ),
-      color: '#0e9aa7',
+      color: '#0a6b7c',
     },
     {
       to: '/compare',
@@ -364,7 +375,7 @@ export default function Home() {
     <main style={{ paddingTop: 0 }}>
       <style>{`
         .modern-hero {
-          background: linear-gradient(145deg, #072a40 0%, #0b3c5d 52%, #0d9488 100%);
+          background: linear-gradient(145deg, #072a40 0%, #0b3c5d 52%, #0a6b7c 100%);
           color: #ffffff;
           padding: 26px 0 32px;
           border-bottom-left-radius: 28px;
@@ -431,7 +442,7 @@ export default function Home() {
         }
         .hero-search-icon {
           font-size: 1.15rem;
-          color: #0d9488;
+          color: #0a6b7c;
           flex-shrink: 0;
         }
         .hero-search-input {
@@ -456,7 +467,7 @@ export default function Home() {
           border-radius: 50%;
           border: 1.5px solid #ccfbf1;
           background: #f0fdfa;
-          color: #0d9488;
+          color: #0a6b7c;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -564,9 +575,9 @@ export default function Home() {
           transition: all 0.18s ease;
         }
         .bento-persona-pill.active {
-          background: #0d9488;
+          background: #0a6b7c;
           color: #ffffff;
-          border-color: #0d9488;
+          border-color: #0a6b7c;
           box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
         }
         .bento-grid {
@@ -590,7 +601,7 @@ export default function Home() {
         .bento-card:hover {
           transform: translateY(-3px);
           box-shadow: 0 12px 28px rgba(13, 148, 136, 0.12);
-          border-color: var(--accent-color, #0d9488);
+          border-color: var(--accent-color, #0a6b7c);
         }
         .bento-card-head {
           display: flex;
@@ -768,7 +779,7 @@ export default function Home() {
                           <div style={{ fontWeight: 900, fontSize: '0.93rem', color: '#0f172a' }}>
                             {isAr ? pkg.tradeNameAr : pkg.tradeNameEn}{' '}
                             {pkg.priceEgp ? (
-                              <span style={{ color: '#0d9488', fontWeight: 800 }}>
+                              <span style={{ color: '#0a6b7c', fontWeight: 800 }}>
                                 — {pkg.priceEgp} {isAr ? 'ج.م' : 'EGP'}
                               </span>
                             ) : null}
@@ -806,7 +817,7 @@ export default function Home() {
                     >
                       <Link
                         to={`/medicines?q=${encodeURIComponent(q.trim())}`}
-                        style={{ fontWeight: 800, color: '#0d9488', textDecoration: 'none' }}
+                        style={{ fontWeight: 800, color: '#0a6b7c', textDecoration: 'none' }}
                         onClick={() => setFocused(false)}
                       >
                         {tr(lang, 'عرض كل النتائج في السجل الدوائي ←', 'See all matching drugs →')}
@@ -840,7 +851,7 @@ export default function Home() {
                         setSpotlightOpen(true);
                       }}
                       style={{
-                        background: '#0d9488',
+                        background: '#0a6b7c',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '999px',
@@ -983,14 +994,14 @@ export default function Home() {
               >
                 <div>
                   <div className="bento-card-head">
-                    <span className="bento-icon-box" style={{ background: `${tool.color}15`, color: tool.color }}>
+                    <span className="bento-icon-box" style={{ background: `${tool.color}15`, color: badgeColor(tool.color) }}>
                       <Icon from={tool.icon} size={20} />
                     </span>
                     <span
                       className="bento-badge"
                       style={{
                         background: `${tool.color}14`,
-                        color: tool.color,
+                        color: badgeColor(tool.color),
                         borderColor: `${tool.color}30`,
                       }}
                     >
@@ -1017,6 +1028,10 @@ export default function Home() {
             </button>
           </div>
         </section>
+
+        {/* DAWAYA cross-promotion. Home only, so the research study pages can never
+            render it, and placed at a clean break in the page. */}
+        <DawayaPromo />
 
         {/* Quick Access to Most Prescribed Antibiotics in Egypt with Price Badges */}
         <section className="card highlight-card pro-featured-section">

@@ -377,3 +377,363 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
   .fab-single-label { display: none !important; }
   .fab-menu { min-width: 210px; }
 }
+
+/* ------------------------------------------------ the bottom bar, phone only
+   Measured against DAWAYA's dock at 390px: 60px tall, flat surface, hairline top
+   edge, 20px icons over 11px labels, one active item at a heavier weight. Ours
+   carries the safe-area inset DAWAYA leaves out, so the labels clear the iPhone
+   home indicator. */
+@media (max-width: 860px) {
+  .mobile-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(6, 1fr) !important;
+    position: fixed !important;
+    inset-inline: 0 !important;
+    bottom: 0 !important;
+    align-items: center !important;
+    height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+    background: var(--white) !important;
+    border-top: 1px solid var(--line) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .mb-nav-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    height: 64px !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    color: var(--muted) !important;
+    background: none !important;
+    border: 0 !important;
+    text-decoration: none !important;
+  }
+  .mb-nav-item .icon { stroke-width: 1.6; }
+  .mb-nav-item.active { color: var(--navy) !important; font-weight: 700 !important; }
+  .mb-nav-item.active .icon { stroke-width: 2; }
+  .mb-nav-emergency { color: var(--danger, #B4232C) !important; }
+  .mb-nav-emergency-num {
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    opacity: .9;
+    margin-top: -2px;
+  }
+  .mb-nav-center-wrap { height: 60px !important; }
+  .mb-nav-center-circle { width: 44px !important; height: 44px !important; margin-top: -14px !important; }
+  .mb-nav-center-label { font-size: 10.5px !important; }
+
+  /* nothing hides behind the bar */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+
+[data-theme="dark"] .mobile-bottom-nav {
+  background: #0F172A !important;
+  border-top-color: #1E293B !important;
+}
+[data-theme="dark"] .mb-nav-item { color: #94A3B8 !important; }
+[data-theme="dark"] .mb-nav-item.active { color: #F8FAFC !important; }
+[data-theme="dark"] .mb-nav-emergency { color: #FCA5A5 !important; }
+
+/* the install banner sits above the bar instead of on top of it */
+@media (max-width: 860px) {
+  .install-prompt { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ------------------------------------------------------------- the header
+   DAWAYA's header, measured at 1280: 141px over two rows, a transparent surface
+   with a 16px backdrop blur, one hairline bottom edge, one soft shadow, five
+   controls in the top row and 14px links in the row under it. What makes it read
+   as clean is that exactly one control carries a fill; the rest are text or a
+   single icon. Ours had four filled chips competing in one row. */
+header.top .chip.guest-indicator { display: none !important; }
+
+header.top .header-emergency {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #E8EEF4 !important;
+  padding: 6px 8px !important;
+}
+header.top .header-emergency .icon { color: #FCA5A5; }
+header.top .header-emergency:hover { background: var(--tint) !important; border-color: var(--line) !important; }
+
+header.top .dark-toggle,
+header.top .lang-trigger-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #E8EEF4 !important;
+}
+header.top .dark-toggle:hover,
+header.top .lang-trigger-btn:hover { background: var(--tint) !important; }
+
+/* on a phone the bar carries the emergency action, so the header does not repeat it */
+@media (max-width: 860px) {
+  header.top .header-emergency { display: none !important; }
+}
+
+/* one filled control per row, as DAWAYA does it: the menu button is a ghost,
+   sign-in is the only thing with a fill */
+header.top .hamburger-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #E8EEF4 !important;
+}
+header.top .hamburger-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* At phone width the wordmark is dropped so brand + three controls stay on one
+   line: three items in the row, never a wrapped second line. */
+@media (max-width: 860px) {
+  header.top .brand-title-wrap { display: none !important; }
+  header.top .brand-logo-circle { width: 36px !important; height: 36px !important; }
+  header.top .brand { gap: 0 !important; }
+  header.top .header-actions { gap: 8px !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   Dark theme.
+   styles.css and proDesignSystem.css both define a dark palette, but this file
+   loads last and its :root has no dark values, so --canvas and --body won the
+   cascade and body stayed light in every theme. These are the same tokens with
+   dark values; --navy stays a surface colour (header, hero, table heads), so
+   text that used it in light mode reads from --ink instead.
+--------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --ink: #e8f0f6;
+  --body: #c6d4e0;
+  --muted: #93a7b8;
+  --canvas: #0a1520;
+  --white: #12202c;
+  --tint: #16252f;
+  --brand-tint: #10303a;
+  --line: #223240;
+  --line-2: #2e4453;
+  --navy: #0c1c2b;
+  --blue: #7ab4f0;
+  --teal: #2ec4b6;
+  --teal-dark: #23a89c;
+  --danger: #f28b82;
+  --danger-tint: #3a1f1d;
+  --warn-bg: #2b2405;
+  --warn-line: #6d5518;
+  --warn-ink: #f3d78e;
+  --ok: #5ec99e;
+  --ok-tint: #0f2f28;
+  --sand: #b9b78a;
+  --e1: 0 1px 2px rgba(0, 0, 0, .5);
+  --e2: 0 2px 8px rgba(0, 0, 0, .55);
+  --e3: 0 10px 30px rgba(0, 0, 0, .6);
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] .hero h1,
+[data-theme="dark"] .modern-hero-title,
+[data-theme="dark"] .pro-metric-item strong,
+[data-theme="dark"] .step-num,
+[data-theme="dark"] th,
+[data-theme="dark"] .tabs button.on { color: var(--ink) !important; }
+
+/* Dark: the header reads --white as its text colour, and --white is a surface
+   token, so in dark the header's nav labels turned near-black on navy. */
+[data-theme="dark"] header.top,
+[data-theme="dark"] header.top a,
+[data-theme="dark"] header.top span,
+[data-theme="dark"] header.top button { color: #E8EEF4 !important; }
+
+/* Home injects its own styles for the hero search, hardcoded white. */
+[data-theme="dark"] .hero-live-search-form { background: #16252f !important; }
+[data-theme="dark"] .hero-search-input { color: var(--ink) !important; }
+[data-theme="dark"] .hero-search-input::placeholder { color: var(--muted) !important; }
+[data-theme="dark"] .hero-live-dropdown { background: #16252f !important; color: var(--ink) !important; border-color: #2e4453 !important; }
+
+/* Footer sits on navy in both themes, so its muted text needs a light value. */
+footer .small.muted, .footer .small.muted { color: #b9cbd8 !important; }
+
+/* Six slots. The raised check action is taken out of the grid and pinned to the
+   true centre of the bar, so the two items either side of it stay evenly spaced
+   instead of the circle sitting a third of the way in. */
+@media (max-width: 860px) {
+  .mb-nav-home { grid-column: 1 !important; }
+  .mb-nav-meds { grid-column: 2 !important; }
+  .mb-nav-assist { grid-column: 4 !important; }
+  .mb-nav-settings { grid-column: 5 !important; }
+  .mb-nav-emergency { grid-column: 6 !important; }
+  .mb-nav-center-wrap {
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    width: 64px !important;
+  }
+}
+
+/* Badge and accent hues, one value per surface. Light values clear 4.5 on a
+   white card (lowest 5.02); dark values clear 4.5 on the #162530 dark card
+   (lowest 7.85). */
+:root {
+  --badge-teal: #0a6b7c;
+  --badge-green: #15803d;
+  --badge-amber: #b45309;
+  --badge-red: #b91c1c;
+  --badge-blue: #0369a1;
+  --badge-violet: #6d28d9;
+  --badge-emerald: #047857;
+  --badge-indigo: #4338ca;
+}
+[data-theme="dark"] {
+  --badge-teal: #5eead4;
+  --badge-green: #86efac;
+  --badge-amber: #fcd34d;
+  --badge-red: #fca5a5;
+  --badge-blue: #7dd3fc;
+  --badge-violet: #c4b5fd;
+  --badge-emerald: #6ee7b7;
+  --badge-indigo: #a5b4fc;
+}
+
+/* the raised action needs room for its label, or it collides with its neighbours */
+@media (max-width: 860px) {
+  .mb-nav-center-wrap { width: 88px !important; }
+  .mb-nav-center-label { font-size: 9.5px !important; white-space: nowrap !important; }
+}
+
+/* filled buttons read --white for their text, which is a surface token in dark */
+[data-theme="dark"] .btn,
+[data-theme="dark"] .btn.small { color: #ffffff !important; }
+[data-theme="dark"] .eg-mobile-subtab-btn { color: #cbd5e1 !important; }
+[data-theme="dark"] .eg-mobile-subtab-btn.on { color: #ffffff !important; }
+
+/* a few chips still carry a hardcoded light surface */
+
+/* Six slots, with the raised action in its own fixed column so its centre lands
+   on the exact middle of the bar and nothing sits under it. The five side slots
+   share what is left. */
+@media (max-width: 860px) {
+  .mobile-bottom-nav { grid-template-columns: 1.5fr 1.5fr 88px 1fr 1fr 1fr !important; }
+  .mb-nav-home, .mb-nav-meds, .mb-nav-assist, .mb-nav-settings, .mb-nav-emergency {
+    grid-column: auto !important;
+  }
+  .mb-nav-center-wrap {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    width: auto !important;
+    bottom: auto !important;
+    height: 64px !important;
+  }
+  .mb-nav-item { font-size: 10px !important; }
+}
+
+/* --teal is a light accent in dark mode so it reads as text on dark cards, which
+   made filled buttons white-on-light-teal. Fills keep the deep brand teal. */
+[data-theme="dark"] .btn,
+[data-theme="dark"] a.btn,
+[data-theme="dark"] button.btn {
+  background: #0a6b7c !important;
+  border-color: #0a6b7c !important;
+  color: #ffffff !important;
+}
+
+/* Five slots again: settings moved up into the header, so the raised action is
+   the third of five equal columns and lands on the exact centre. */
+@media (max-width: 860px) {
+  .mobile-bottom-nav { grid-template-columns: repeat(5, 1fr) !important; }
+  .mb-nav-center-wrap {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    width: auto !important;
+    bottom: auto !important;
+    height: 64px !important;
+  }
+  .mb-nav-item { font-size: 11px !important; }
+  /* four controls on the phone: the menu keeps its icon only */
+  header.top .hamburger-text { display: none !important; }
+  header.top .hamburger-btn { padding: 6px 8px !important; }
+}
+
+/* header settings button, ghost like the menu and the theme toggle */
+header.top .header-settings-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: #E8EEF4 !important;
+  cursor: pointer !important;
+}
+header.top .header-settings-btn:hover { background: rgba(255, 255, 255, 0.10) !important; }
+
+/* Dark mode: components still carry hardcoded light-mode text colours inline.
+   Remapped by attribute so the value follows the surface it sits on. Buttons are
+   excluded because their fill is set the same way. */
+
+/* the forgot-password link sat at 4.44 on the glass panel */
+.auth-link, .auth-glass .auth-link { color: #7d979a !important; }
+.auth-link:hover, .auth-glass .auth-link:hover { color: #93adaf !important; }
+
+/* home persona pills: base colour is hardcoded dark ink, unreadable on a dark card */
+[data-theme="dark"] .bento-persona-pill {
+  color: #cbd5e1 !important;
+  border-color: #2e4453 !important;
+  background: transparent !important;
+}
+[data-theme="dark"] .bento-persona-pill.active {
+  color: #ffffff !important;
+  background: #0a6b7c !important;
+  border-color: #0a6b7c !important;
+}
+
+
+/* DAWAYA cross-promotion: one quiet card, home page only. */
+.dawaya-promo {
+  margin: 20px 0 24px;
+  padding: 18px 20px;
+  background: var(--card-bg, var(--white));
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 16px);
+  box-shadow: var(--e1);
+  text-align: start;
+}
+.dawaya-promo h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink) !important;
+}
+.dawaya-promo p {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.dawaya-promo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--teal);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.dawaya-promo-link:hover { border-bottom-color: currentColor; }
+[data-theme="dark"] .dawaya-promo { background: #16252f; border-color: #223240; }
+[data-theme="dark"] .dawaya-promo-link { color: #5eead4; }

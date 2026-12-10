@@ -902,7 +902,7 @@ export default function EgyptResistanceMap() {
             transition: all 0.2s;
           }
           .eg-mobile-subtab-btn.on {
-            background: #0e9aa7;
+            background: #0a6b7c;
             color: #ffffff;
             box-shadow: 0 2px 10px rgba(14, 154, 167, 0.4);
           }
@@ -1350,7 +1350,7 @@ export default function EgyptResistanceMap() {
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   style={{
-                    background: isPlaying ? '#ef4444' : '#0e9aa7',
+                    background: isPlaying ? '#ef4444' : '#0a6b7c',
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: '999px',

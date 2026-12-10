@@ -118,7 +118,7 @@ export default function AwarenessWeek() {
         style={{
           background: isCampaignLive
             ? 'radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.35), transparent 45%), linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%)'
-            : 'linear-gradient(135deg, #0b3c5d 0%, #1565a8 60%, #0e9aa7 100%)',
+            : 'linear-gradient(135deg, #0b3c5d 0%, #1565a8 60%, #0a6b7c 100%)',
           color: '#fff',
           padding: '28px 24px',
           border: isCampaignLive ? '3px solid #38bdf8' : 'none',

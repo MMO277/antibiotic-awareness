@@ -311,7 +311,7 @@ export function PartnerFormModal({
                 borderRadius: '10px',
                 fontWeight: activeTab === tb.id ? 700 : 500,
                 fontSize: '0.85rem',
-                border: activeTab === tb.id ? '2px solid #0d9488' : '1px solid var(--line, #cbd5e1)',
+                border: activeTab === tb.id ? '2px solid #0a6b7c' : '1px solid var(--line, #cbd5e1)',
                 background: activeTab === tb.id ? 'rgba(13, 148, 136, 0.12)' : 'var(--card-bg, #fff)',
                 color: activeTab === tb.id ? '#0f766e' : 'inherit',
                 cursor: 'pointer',
@@ -780,7 +780,7 @@ export function PartnerFormModal({
                         gap: '6px',
                         padding: '6px 8px',
                         borderRadius: '8px',
-                        border: checked ? '1.5px solid #0d9488' : '1px solid var(--line, #cbd5e1)',
+                        border: checked ? '1.5px solid #0a6b7c' : '1px solid var(--line, #cbd5e1)',
                         background: checked ? 'rgba(13, 148, 136, 0.08)' : 'transparent',
                         fontSize: '0.82rem',
                         cursor: 'pointer',
@@ -1023,7 +1023,7 @@ export function PartnerFormModal({
         {/* ================================================================ */}
         {activeTab === 'visibility' && (
           <div className="stack" style={{ gap: '14px' }}>
-            <div className="subcard" style={{ background: 'rgba(13, 148, 136, 0.06)', borderColor: '#0d9488' }}>
+            <div className="subcard" style={{ background: 'rgba(13, 148, 136, 0.06)', borderColor: '#0a6b7c' }}>
               <b> {isAr ?'لوحة التحكم الكاملة للمالك في النشر والظهور (Owner Visibility Control)':'Owner-Controlled Publication & Visibility Panel'}</b>
               <p className="small muted" style={{ margin: '4px 0 0' }}>
                 {isAr
@@ -1838,7 +1838,7 @@ export function PartnerFormModal({
                {isAr ?'حفظ كمسودة مخفية (Save as Draft)':'Save as Hidden Draft'}
             </button>
 
-            <button type="submit" className="btn" disabled={saving} style={{ background: '#0d9488' }}>
+            <button type="submit" className="btn" disabled={saving} style={{ background: '#0a6b7c' }}>
               {saving
                 ? isAr
                   ? 'جارٍ الحفظ في Firestore...'

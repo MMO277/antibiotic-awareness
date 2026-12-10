@@ -1,6 +1,6 @@
 /* ==========================================================================
    Antibiotic Awareness — Pro Design System Polish (DAWAYA-grade UX Language)
-   Preserves 100% of Antibiotic Awareness brand colors (Navy #0b3c5d & Teal #0e9aa7)
+   Preserves 100% of Antibiotic Awareness brand colors (Navy #0b3c5d & Teal #0a6b7c)
    while elevating typography, elevation, spacing, mobile ergonomics (390px),
    and dark mode harmony.
    ========================================================================== */
@@ -63,7 +63,7 @@ a.card:hover {
 
 /* Crisp Tactile Buttons in Brand Teal */
 .btn {
-  background: linear-gradient(135deg, var(--teal, #0e9aa7) 0%, var(--teal-dark, #0a7c87) 100%);
+  background: linear-gradient(135deg, var(--teal, #0a6b7c) 0%, var(--teal-dark, #0a7c87) 100%);
   border: 1.5px solid transparent;
   border-radius: var(--aa-radius-control);
   box-shadow: 0 4px 12px rgba(14, 154, 167, 0.22);
@@ -120,7 +120,7 @@ input:not([type='checkbox']):not([type='radio']):focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--teal, #0e9aa7);
+  border-color: var(--teal, #0a6b7c);
   box-shadow: 0 0 0 3px rgba(14, 154, 167, 0.18);
 }
 

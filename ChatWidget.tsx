@@ -104,8 +104,18 @@ export default function ChatWidget() {
   const { messages: msgs, setMessages: setMsgs } = useSyncedAiConversation(user?.uid);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [fabOpen, setFabOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
+
+  // The emergency action lives in the bottom bar now; the bar asks the widget to
+  // open its SOS sheet instead of duplicating that sheet inside the bar.
+  useEffect(() => {
+    const openSos = () => {
+      setSosOpen(true);
+      setIsOpen(false);
+    };
+    window.addEventListener('aa:open-sos', openSos);
+    return () => window.removeEventListener('aa:open-sos', openSos);
+  }, []);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -591,65 +601,6 @@ export default function ChatWidget() {
 
   return (
     <aside className="chat-widget-root" aria-label="Smart Assistant & Emergency Widget">
-      {!isOpen && !sosOpen && !isOnAssistantPage && !location.pathname.startsWith('/research-study') && !location.pathname.startsWith('/admin') && (
-        <div className="fab-dock">
-          {fabOpen && (
-            <div className="fab-menu" role="menu" aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}>
-              <button
-                type="button"
-                role="menuitem"
-                className="fab-menu-item fab-menu-sos"
-                onClick={() => {
-                  setSosOpen(true);
-                  setIsOpen(false);
-                  setFabOpen(false);
-                }}
-              >
-                <Icon from="🚨" size={20} />
-                <span>
-                  <b>{isAr ? `طوارئ ${emergency.number}` : `SOS ${emergency.number}`}</b>
-                  <small>{isAr ? 'إسعاف وتوجيه عاجل' : 'Emergency guidance'}</small>
-                </span>
-              </button>
-              <Link role="menuitem" to="/scan" className="fab-menu-item" onClick={() => setFabOpen(false)}>
-                <Icon from="📷" size={20} />
-                <span>
-                  <b>{isAr ? 'مسح باركود العلبة' : 'Scan box barcode'}</b>
-                  <small>{isAr ? 'بالكاميرا' : 'With the camera'}</small>
-                </span>
-              </Link>
-              <button
-                type="button"
-                role="menuitem"
-                className="fab-menu-item"
-                onClick={() => {
-                  setIsOpen(true);
-                  setSosOpen(false);
-                  setFabOpen(false);
-                }}
-              >
-                <Icon from="🤖" size={20} />
-                <span>
-                  <b>{isAr ? 'المساعد الصحي' : 'Health assistant'}</b>
-                  <small>{isAr ? 'اسأل عن دواء أو عرض' : 'Ask about a drug or symptom'}</small>
-                </span>
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className={`fab-single${fabOpen ? ' is-open' : ''}`}
-            onClick={() => setFabOpen((o) => !o)}
-            aria-expanded={fabOpen}
-            aria-haspopup="menu"
-            aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}
-          >
-            <Icon from={fabOpen ? '✕' : '⚡'} size={20} />
-            <span className="fab-single-label">{isAr ? 'إجراءات سريعة' : 'Quick actions'}</span>
-          </button>
-        </div>
-      )}
-
       {sosOpen && (
         <div className="chat-popup sos-popup" role="dialog" aria-modal="true">
           <div className="popup-head sos-head">

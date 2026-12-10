@@ -214,8 +214,8 @@ export default function CompareDrugs() {
               </select>
             </div>
 
-            <div className="card" style={{ borderTop: '4px solid #0d9488' }}>
-              <label style={{ fontWeight: 700, display: 'block', marginBottom: '8px', color: '#0d9488' }}>
+            <div className="card" style={{ borderTop: '4px solid #0a6b7c' }}>
+              <label style={{ fontWeight: 700, display: 'block', marginBottom: '8px', color: '#0a6b7c' }}>
                 2️⃣ {isAr ? 'المستحضر التجاري الثاني:' : 'Second Commercial Package:'}
               </label>
               <select value={pkgIdB} onChange={(e) => setPkgIdB(e.target.value)}>
@@ -273,7 +273,7 @@ export default function CompareDrugs() {
                   <th style={{ width: '38%', color: '#0284c7' }}>
                     {isAr ? pkgA.tradeNameAr : pkgA.tradeNameEn}
                   </th>
-                  <th style={{ width: '38%', color: '#0d9488' }}>
+                  <th style={{ width: '38%', color: '#0a6b7c' }}>
                     {isAr ? pkgB.tradeNameAr : pkgB.tradeNameEn}
                   </th>
                 </tr>
@@ -411,8 +411,8 @@ export default function CompareDrugs() {
               </select>
             </div>
 
-            <div className="card" style={{ borderTop: '4px solid #0d9488' }}>
-              <label style={{ fontWeight: 700, display: 'block', marginBottom: '8px', color: '#0d9488' }}>
+            <div className="card" style={{ borderTop: '4px solid #0a6b7c' }}>
+              <label style={{ fontWeight: 700, display: 'block', marginBottom: '8px', color: '#0a6b7c' }}>
                 2️⃣ {isAr ? 'المادة الفعالة الثانية:' : 'Second Active Ingredient:'}
               </label>
               <select value={medIdB} onChange={(e) => setMedIdB(e.target.value)}>
@@ -439,7 +439,7 @@ export default function CompareDrugs() {
                       </span>
                     )}
                   </th>
-                  <th style={{ width: '40%', minWidth: '240px', color: '#0d9488' }}>
+                  <th style={{ width: '40%', minWidth: '240px', color: '#0a6b7c' }}>
                     <div style={{ fontSize: '1.05rem' }}>{pick(medB.genericName, lang)}</div>
                     {ingMetaB && (
                       <span className="badge" style={{ marginTop: '4px' }}>

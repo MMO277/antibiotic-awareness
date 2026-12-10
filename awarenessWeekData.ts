@@ -153,8 +153,8 @@ export const CAMPAIGN_POSTERS: CampaignPoster[] = [
       ar: '💡 التوجيه الصحي: امزج البواقي بتفل القهوة أو الرمل في كيس محكم الغلق قبل رميها.',
       en: '💡 Health Guidance: Mix leftovers with coffee grounds in a sealed bag before disposal.',
     },
-    gradient: 'linear-gradient(135deg, #134e4a 0%, #0d9488 100%)',
-    accentColor: '#0d9488',
+    gradient: 'linear-gradient(135deg, #134e4a 0%, #0a6b7c 100%)',
+    accentColor: '#0a6b7c',
   },
   {
     id: 'poster-go-blue',
@@ -280,7 +280,7 @@ export const SHORT_VIDEO_REELS: ShortVideoReel[] = [
       },
       {
         icon: '🌿 📋 👨‍⚕️',
-        bg: 'linear-gradient(135deg, #064e3b, #0d9488)',
+        bg: 'linear-gradient(135deg, #064e3b, #0a6b7c)',
         caption: {
           ar: 'المشهد 3: نزلات البرد الفيروسية تُعالج بالرعاية الذاتية الآمنة والراحة والسوائل الدافئة.',
           en: 'Scene 3: Viral colds are safely managed with rest, fluids, and self-care.',

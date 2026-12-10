@@ -346,7 +346,7 @@ export function GlobalPhoneAlarmOverlay() {
           onClick={handleConfirmDoseAndStop}
           style={{
             width: '100%',
-            background: 'linear-gradient(90deg, #059669 0%, #10b981 50%, #0d9488 100%)',
+            background: 'linear-gradient(90deg, #059669 0%, #10b981 50%, #0a6b7c 100%)',
             color: '#ffffff',
             border: '2px solid #6ee7b7',
             borderRadius: '999px',
@@ -726,7 +726,7 @@ export default function SmartDoseAlarmCard({
               onClick={enablePhoneAlarmNow}
               title={tr(lang, 'تفعيل منبه الموبايل المستمر', 'Arm Continuous Phone Alarm')}
               style={{
-                background: state.notificationsEnabled ? '#0d9488' : '#1e293b',
+                background: state.notificationsEnabled ? '#0a6b7c' : '#1e293b',
                 color: '#fff',
                 border: '1px solid #2dd4bf',
                 borderRadius: '12px',
@@ -1070,7 +1070,7 @@ export default function SmartDoseAlarmCard({
                 style={{
                   width: `${pct}%`,
                   height: '100%',
-                  background: 'linear-gradient(90deg, #0d9488 0%, #2dd4bf 100%)',
+                  background: 'linear-gradient(90deg, #0a6b7c 0%, #2dd4bf 100%)',
                   borderRadius: '99px',
                   boxShadow: '0 0 16px rgba(45, 212, 191, 0.6)',
                   transition: 'width 0.35s ease',
@@ -1103,7 +1103,7 @@ export default function SmartDoseAlarmCard({
                   type="button"
                   onClick={() => toggleDay(idx)}
                   style={{
-                    background: done ? '#0d9488' : '#1e293b',
+                    background: done ? '#0a6b7c' : '#1e293b',
                     color: done ? '#fff' : '#64748b',
                     border: done ? '1.5px solid #5eead4' : '1px solid #334155',
                     borderRadius: '12px',

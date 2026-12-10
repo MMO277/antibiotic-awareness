@@ -749,7 +749,7 @@ export const DEFAULT_PARTNER_CATEGORIES: PartnerCategoryRecord[] = [
     descriptionAr: 'سلاسل الصيدليات المرخصة ذات الفروع المتعددة وخدمات التوصيل المنزلي في المحافظات المصرية.',
     descriptionEn: 'Licensed multi-branch pharmacy chains providing medication dispensing and delivery across Egypt.',
     icon: '🏥',
-    color: '#0d9488',
+    color: '#0a6b7c',
     displayOrder: 1,
     active: true,
     isPharmacyType: true,

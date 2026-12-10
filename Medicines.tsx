@@ -206,8 +206,8 @@ export default function Medicines() {
               {isAr ? 'مادة فعالة وموسوعة سريرية' : 'Active Ingredients'}
             </div>
           </div>
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid #0d9488' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0d9488' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--badge-teal)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--badge-teal)' }}>
               {auditReport.totalCommercialProducts}
             </div>
             <div className="small muted">
@@ -222,8 +222,8 @@ export default function Medicines() {
               {isAr ? 'باركود خطي موثق (622)' : 'Verified EAN-13 Barcodes'}
             </div>
           </div>
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid #7c3aed' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#7c3aed' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--badge-violet)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--badge-violet)' }}>
               {auditReport.totalManufacturers}
             </div>
             <div className="small muted">

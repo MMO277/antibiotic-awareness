@@ -332,7 +332,7 @@ export const NURSING_PROCEDURES: NursingProcedureRecord[] = [
       ar: 'العلاج الطبيعي للصدر (Chest Physiotherapy - CPT)',
       en: 'Chest Physiotherapy (CPT) & Airway Clearance',
     },
-    domainColor: '#0d9488',
+    domainColor: '#0a6b7c',
     icon: '🫁',
     title: {
       ar: 'العلاج الطبيعي للصدر: الأوضاع التصريفية والتربيت الكفي والسعال الموجّه (CPT & Huff Coughing)',
@@ -660,7 +660,7 @@ export default function SymptomNursingCareSystem() {
           className="card"
           style={{
             borderRadius: '18px',
-            borderTop: '4px solid #0d9488',
+            borderTop: '4px solid #0a6b7c',
             padding: '20px',
           }}
         >

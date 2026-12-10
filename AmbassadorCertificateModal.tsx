@@ -143,7 +143,7 @@ export default function AmbassadorCertificateModal({ cert, onClose, onUpdateName
       ctx.translate(W / 2, 130);
       ctx.beginPath();
       ctx.arc(0, 0, 44, 0, Math.PI * 2);
-      ctx.fillStyle = '#0e9aa7';
+      ctx.fillStyle = '#0a6b7c';
       ctx.fill();
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#fde047';
@@ -561,7 +561,7 @@ export default function AmbassadorCertificateModal({ cert, onClose, onUpdateName
               type="button"
               onClick={handleShare}
               className="btn"
-              style={{ background: '#0e9aa7', borderColor: '#0e9aa7', color: '#ffffff' }}
+              style={{ background: '#0a6b7c', borderColor: '#0a6b7c', color: '#ffffff' }}
             >
               📤 {tr(lang, 'مشاركة الشهادة', 'Share Certificate', 'Partager', 'Compartir', 'Zertifikat teilen')}
             </button>

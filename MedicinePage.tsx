@@ -601,7 +601,7 @@ export default function MedicinePage() {
                     ? `جميع العبوات والمستحضرات والبدائل المسجلة في السوق المصري (${commercialPackages.length} عبوة)`
                     : `Registered Commercial Packages & Alternatives in Egypt (${commercialPackages.length})`}
                 </h2>
-                <Link to={`/cost-saver?ing=${encodeURIComponent(m.id)}`} className="btn small" style={{ background: '#0d9488' }}>
+                <Link to={`/cost-saver?ing=${encodeURIComponent(m.id)}`} className="btn small" style={{ background: '#0a6b7c' }}>
                   <Icon from="💰" size={18} /> {tr(lang, 'احسب التوفير والبديل الأرخص ←', 'Calculate Cheapest Generic →', 'Calculer le Générique le Moins Cher →', 'Calcular el Genérico Más Barato →')}
                 </Link>
               </div>
@@ -637,7 +637,7 @@ export default function MedicinePage() {
                           <div className="small muted">{pkg.manufacturer} ({pkg.countryOfOrigin})</div>
                         </td>
                         <td>
-                          <b style={{ color: '#15803d' }}>
+                          <b style={{ color: 'var(--badge-green)' }}>
                             {pkg.priceEgp ? `${pkg.priceEgp.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}` : '—'}
                           </b>
                           <div className="small muted">{pick(pkg.unitPriceNote, lang)}</div>
@@ -646,8 +646,8 @@ export default function MedicinePage() {
                           {pkg.barcode ? (
                             <code
                               style={{
-                                background: '#f0fdf4',
-                                color: '#15803d',
+                                background: 'var(--ok-tint)',
+                                color: 'var(--badge-emerald)',
                                 padding: '2px 6px',
                                 borderRadius: '4px',
                                 fontWeight: 700,

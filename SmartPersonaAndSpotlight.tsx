@@ -103,10 +103,10 @@ export function SmartPersonaSwitcher({
                 background: active
                   ? tab.id === 'doctor'
                     ? '#0f172a'
-                    : '#0d9488'
+                    : '#0a6b7c'
                   : '#f1f5f9',
                 color: active ? '#ffffff' : '#0f172a',
-                border: active ? '1.5px solid #0d9488' : '1px solid #e2e8f0',
+                border: active ? '1.5px solid #0a6b7c' : '1px solid #e2e8f0',
                 fontWeight: 800,
                 fontSize: '0.86rem',
                 cursor: 'pointer',
@@ -258,7 +258,7 @@ export function GlobalSpotlightModal({ isOpen, onClose }: SpotlightModalProps) {
           maxWidth: '680px',
           background: '#ffffff',
           borderRadius: '22px',
-          border: '2px solid #0d9488',
+          border: '2px solid #0a6b7c',
           boxShadow: '0 25px 60px rgba(15, 23, 42, 0.35)',
           overflow: 'hidden',
         }}
@@ -341,7 +341,7 @@ export function GlobalSpotlightModal({ isOpen, onClose }: SpotlightModalProps) {
                   <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '0.92rem' }}>
                     {tool.icon} {isAr ? tool.titleAr : tool.titleEn}
                   </span>
-                  <span style={{ color: '#0d9488', fontWeight: 800 }}>{isAr ? 'فتح ←' : 'Open →'}</span>
+                  <span style={{ color: '#0a6b7c', fontWeight: 800 }}>{isAr ? 'فتح ←' : 'Open →'}</span>
                 </button>
               ))}
             </div>
@@ -384,7 +384,7 @@ export function GlobalSpotlightModal({ isOpen, onClose }: SpotlightModalProps) {
                         nav(`/complete-checkup?med=${encodeURIComponent(pkg.activeIngredientId)}`);
                       }}
                       style={{
-                        background: '#0d9488',
+                        background: '#0a6b7c',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '8px',

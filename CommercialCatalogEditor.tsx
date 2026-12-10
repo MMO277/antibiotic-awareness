@@ -200,7 +200,7 @@ export function QuickProductEditorModal({
           overflowY: 'auto',
           padding: '22px',
           background: 'var(--card-bg, #ffffff)',
-          borderTop: '4px solid #0e9aa7',
+          borderTop: '4px solid #0a6b7c',
         }}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
@@ -303,7 +303,7 @@ export function QuickProductEditorModal({
             padding: '14px',
             borderRadius: '12px',
             background: 'var(--tint)',
-            border: '1.5px solid #0e9aa7',
+            border: '1.5px solid #0a6b7c',
           }}
         >
           <div>
@@ -767,7 +767,7 @@ export default function CommercialCatalogTab({ uid }: { uid: string }) {
                           type="button"
                           className="btn small"
                           style={{
-                            background: isDirty ? '#16a34a' : '#0e9aa7',
+                            background: isDirty ? '#16a34a' : '#0a6b7c',
                             padding: '6px 10px',
                           }}
                           disabled={savingRowId === p.productId}

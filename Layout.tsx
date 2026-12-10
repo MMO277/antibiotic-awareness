@@ -180,7 +180,7 @@ function SmartOfflineStatusBanner({ lang }: { lang: string }) {
       dir={isAr ? 'rtl' : 'ltr'}
       style={{
         background: isOnline
-          ? 'linear-gradient(90deg, #059669 0%, #0d9488 100%)'
+          ? 'linear-gradient(90deg, #059669 0%, #0a6b7c 100%)'
           : 'linear-gradient(90deg, #0f172a 0%, #1e293b 100%)',
         color: '#fff',
         borderBottom: isOnline ? '1px solid #34d399' : '1px solid #14b8a6',
@@ -877,24 +877,6 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="header-actions">
-            {/* Emergency number: a labelled row in the header, not a pill floating over content */}
-            <a
-              href={`tel:${emergency.number}`}
-              className="header-emergency"
-              title={tr(
-                lang,
-                `طوارئ الإسعاف (${countryName}): ${emergency.number}`,
-                `Emergency services (${countryName}): ${emergency.number}`,
-                `Urgences (${countryName}) : ${emergency.number}`,
-                `Emergencias (${countryName}): ${emergency.number}`
-              )}
-            >
-              <Icon from="🚨" size={18} />
-              <span className="header-emergency-label">
-                {tr(lang, 'طوارئ', 'Emergency', 'Urgences', 'Emergencias')}
-              </span>
-              <span className="header-emergency-num">{emergency.number}</span>
-            </a>
             {/* User Account / Auth controls */}
             {!user ? (
               <div className="header-auth-group">
@@ -987,53 +969,18 @@ export default function Layout({ children }: { children: ReactNode }) {
               {dark ? <Icon from="☀️" size={20} /> : <Icon from="🌙" size={20} />}
             </button>
 
+            {/* Settings: opens the same drawer as the menu button */}
+            <button
+              type="button"
+              className="header-settings-btn"
+              onClick={openDrawer}
+              aria-label={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
+              title={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
+            >
+              <Icon from="⚙️" size={20} />
+            </button>
+
             {/* 4-Language Switcher Dropdown (keeps .lang class on direct child of .header-actions) */}
-            <div ref={langMenuRef} className="lang lang-switcher-wrap" style={{ position: 'relative', padding: 0 }}>
-              <button
-                type="button"
-                className="lang-trigger-btn"
-                onClick={() => setLangMenuOpen((o) => !o)}
-                aria-expanded={langMenuOpen}
-                aria-haspopup="listbox"
-                aria-label={tr(lang, 'تغيير اللغة', 'Change language', 'Changer de langue', 'Cambiar idioma')}
-                title={tr(lang, 'اختر لغة المنصة (4 لغات)', 'Select platform language (4 languages)', 'Choisir la langue (4 langues)', 'Seleccionar idioma (4 idiomas)')}
-              >
-                <span aria-hidden="true">{currentLangMeta.flag}</span>
-                <span>{currentLangMeta.shortLabel}</span>
-                <span aria-hidden="true" style={{ fontSize: '0.68rem', opacity: 0.85 }}>▾</span>
-              </button>
-
-              {langMenuOpen && (
-                <div
-                  className="lang-dropdown-menu"
-                  role="listbox"
-                  aria-label={tr(lang, 'قائمة اللغات', 'Languages', 'Langues', 'Idiomas')}
-                >
-                  {SUPPORTED_LANGS.map((item) => {
-                    const active = item.code === lang;
-                    return (
-                      <button
-                        key={item.code}
-                        type="button"
-                        role="option"
-                        aria-selected={active}
-                        className={`lang-dropdown-item${active ? ' active' : ''}`}
-                        onClick={() => {
-                          setLang(item.code);
-                          setLangMenuOpen(false);
-                        }}
-                      >
-                        <span className="lang-item-flag" aria-hidden="true">{item.flag}</span>
-                        <span className="lang-item-name">{item.nativeLabel}</span>
-                        <span className="lang-item-code">{item.code.toUpperCase()}</span>
-                        {active && <span className="lang-item-check" aria-hidden="true">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             {/* 3-Lines Hamburger Menu Button ("All Sections" Trigger) */}
             <button
               type="button"
@@ -1192,7 +1139,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   className={`drawer-lang-pill${item.code === lang ? ' active' : ''}`}
                   onClick={() => setLang(item.code)}
                 >
-                  <span aria-hidden="true">{item.flag}</span>
+                  <Icon from="🌐" size={16} />
                   <span>{item.nativeLabel}</span>
                 </button>
               ))}
@@ -1543,7 +1490,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             color: #94a3b8;
           }
           .mb-nav-item.active {
-            color: #0d9488;
+            color: #0a6b7c;
           }
           [data-theme="dark"] .mb-nav-item.active {
             color: #2dd4bf;
@@ -1555,7 +1502,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             width: 28px;
             height: 3px;
             border-radius: 99px;
-            background: #0d9488;
+            background: #0a6b7c;
           }
           .mb-nav-icon {
             font-size: 1.22rem;
@@ -1592,7 +1539,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           .mb-nav-center-label {
             font-size: 0.68rem;
             font-weight: 900;
-            color: #0d9488;
+            color: #0a6b7c;
             margin-top: 3px;
             white-space: nowrap;
           }
@@ -1609,25 +1556,25 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <nav
         className="mobile-bottom-nav"
-        aria-label={tr(lang, 'شريط التنقل السفلي السريع', 'Quick bottom navigation')}
+        aria-label={tr(lang, 'شريط التنقل السفلي', 'Bottom navigation')}
       >
         <NavLink
           to="/"
           end
-          className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
+          className={({ isActive }) => `mb-nav-item mb-nav-home${isActive ? ' active' : ''}`}
         >
-          <span className="mb-nav-icon" aria-hidden="true"><Icon from="🏠" size={18} /></span>
-          <span>{tr(lang, 'الرئيسية', 'Home')}</span>
+          <Icon from="🏠" size={20} />
+          <span>{tr(lang, 'الرئيسية', 'Home', 'Accueil', 'Inicio')}</span>
         </NavLink>
 
         <NavLink
           to="/medicines"
           className={({ isActive }) =>
-            `mb-nav-item${isActive || pathname.startsWith('/medicine/') ? ' active' : ''}`
+            `mb-nav-item mb-nav-meds${isActive || pathname.startsWith('/medicine/') ? ' active' : ''}`
           }
         >
-          <span className="mb-nav-icon" aria-hidden="true"><Icon from="💊" size={18} /></span>
-          <span>{tr(lang, 'الأدوية', 'Drugs')}</span>
+          <Icon from="💊" size={20} />
+          <span>{tr(lang, 'الأدوية', 'Drugs', 'Médicaments', 'Medicamentos')}</span>
         </NavLink>
 
         <NavLink to="/complete-checkup" className="mb-nav-center-wrap">
@@ -1640,20 +1587,31 @@ export default function Layout({ children }: { children: ReactNode }) {
         </NavLink>
 
         <NavLink
-          to="/tracker"
-          className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
+          to="/assistant"
+          className={({ isActive }) => `mb-nav-item mb-nav-assist${isActive ? ' active' : ''}`}
         >
-          <span className="mb-nav-icon" aria-hidden="true"><Icon from="🔔" size={18} /></span>
-          <span>{tr(lang, 'منبه الجرعات', 'Alarms')}</span>
+          <Icon from="🤖" size={20} />
+          <span>{tr(lang, 'المساعد', 'Assistant', 'Assistant', 'Asistente')}</span>
         </NavLink>
 
-        <NavLink
-          to="/health-profile"
-          className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
+
+        <button
+          type="button"
+          className="mb-nav-item mb-nav-emergency"
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent('aa:open-sos'));
+          }}
+          aria-label={tr(
+            lang,
+            `طوارئ الإسعاف ${emergency.number}`,
+            `Emergency services ${emergency.number}`,
+            `Urgences ${emergency.number}`,
+            `Emergencias ${emergency.number}`
+          )}
         >
-          <span className="mb-nav-icon" aria-hidden="true"><Icon from="👤" size={18} /></span>
-          <span>{tr(lang, 'ملفي الصحي', 'Profile')}</span>
-        </NavLink>
+          <Icon from="🚨" size={20} />
+          <span>{tr(lang, 'طوارئ', 'Emergency', 'Urgences', 'Emergencias')}</span>
+        </button>
       </nav>
     </div>
   );

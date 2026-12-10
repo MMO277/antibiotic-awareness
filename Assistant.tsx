@@ -912,7 +912,7 @@ export default function Assistant() {
                           style={{
                             textDecoration: 'none',
                             background: '#ffffff',
-                            borderColor: '#0e9aa7',
+                            borderColor: '#0a6b7c',
                             color: '#0a7c87',
                             fontWeight: 700,
                             fontSize: '0.84rem',

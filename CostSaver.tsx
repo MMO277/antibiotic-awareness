@@ -504,7 +504,7 @@ export default function CostSaver() {
       )}
 
       {/* Educational Card: Difference between Exact Generic vs Therapeutic Alternative */}
-      <section className="card" style={{ borderInlineStart: '4px solid #0e9aa7' }}>
+      <section className="card" style={{ borderInlineStart: '4px solid #0a6b7c' }}>
         <h3 style={{ margin: '0 0 8px' }}>
           💡 {tr(lang, 'كيف تفرق بين «المثيل المتطابق» و«البديل العلاجي» في الصيدلية المصرية؟', 'Understanding Exact Generics vs. Therapeutic Alternatives')}
         </h3>
