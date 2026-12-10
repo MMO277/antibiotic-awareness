@@ -368,12 +368,12 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
    page as possible; the accessible name keeps it labelled for screen readers */
 @media (max-width: 640px) {
   .fab-single {
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    border-radius: 50%;
-    justify-content: center;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
   }
-  .fab-single-label { display: none; }
+  .fab-single-label { display: none !important; }
   .fab-menu { min-width: 210px; }
 }
