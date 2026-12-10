@@ -849,6 +849,9 @@ export async function askGemini(
   // 1) The server-side proxy. This is the only network route a question may take.
   const proxy = getAiProxyUrl();
   if (proxy) {
+    // The upstream model answers 503 under load often enough to matter; one retry
+    // turns a visible failure into a normal answer.
+    for (let attempt = 0; attempt < 2; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 45000);
     try {
@@ -871,6 +874,13 @@ export async function askGemini(
         }),
       });
       clearTimeout(timer);
+      if (res.status === 503 || res.status === 429) {
+        clearTimeout(timer);
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 900));
+          continue;
+        }
+      }
       if (res.ok) {
         const data = await res.json();
         const reply = Array.isArray(data?.candidates?.[0]?.content?.parts)
@@ -882,6 +892,7 @@ export async function askGemini(
       }
     } catch {
       clearTimeout(timer);
+    }
     }
   }
 
