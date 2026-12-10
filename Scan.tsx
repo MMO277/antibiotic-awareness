@@ -1475,7 +1475,6 @@ export default function Scan() {
                 }}
               >
                 <h3 style={{ margin: 0, color: '#065f46', fontSize: '1.05rem' }}>
-                  🇪🇬{' '}
                   {isAr
                     ? `جميع العبوات والبدائل المصرية المتطابقة في نفس المادة الفعالة (${commercialAlternatives.length} مستحضر):`
                     : `All Identical Egyptian Commercial Packages & Generics (${commercialAlternatives.length}):`}

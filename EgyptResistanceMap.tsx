@@ -938,7 +938,6 @@ export default function EgyptResistanceMap() {
             </span>
           </div>
           <h2 style={{ margin: '0 0 4px', fontSize: 'clamp(1.15rem, 2.8vw, 1.55rem)', color: '#ffffff' }}>
-            🇪🇬{' '}
             {tr(
               lang,
               'خريطة مقاومة المضادات الحيوية في مصر (الأطلس التفاعلي الحي)',

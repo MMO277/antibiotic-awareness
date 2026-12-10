@@ -596,7 +596,6 @@ export default function MedicinePage() {
             <section className="card highlight-card">
               <div className="row wrapRow" style={{ justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
                 <h2 style={{ margin: 0 }}>
-                  🇪🇬{' '}
                   {isAr
                     ? `جميع العبوات والمستحضرات والبدائل المسجلة في السوق المصري (${commercialPackages.length} عبوة)`
                     : `Registered Commercial Packages & Alternatives in Egypt (${commercialPackages.length})`}

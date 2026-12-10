@@ -1038,7 +1038,7 @@ export default function Home() {
           <div className="head" style={{ marginBottom: '12px' }}>
             <div>
               <h2 style={{ margin: 0 }}>
-                🇪🇬 {tr(lang, 'أشهر المضادات الحيوية والبدائل في مصر', 'Most Prescribed Antibiotics in Egypt')}
+                {tr(lang, 'أشهر المضادات الحيوية والبدائل في مصر', 'Most Prescribed Antibiotics in Egypt')}
               </h2>
               <p className="small muted" style={{ margin: '4px 0 0' }}>
                 {tr(
