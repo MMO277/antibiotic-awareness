@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLang } from './i18n';
 import { isNativePlatform } from './nativeAlarmService';
 
@@ -27,6 +28,8 @@ function isIos(): boolean {
 
 export default function InstallPrompt() {
   const { lang } = useLang();
+  // The assistant is a conversation surface; an install banner above it is noise.
+  const { pathname } = useLocation();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [hidden, setHidden] = useState<boolean>(() => {
     try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; }
@@ -45,6 +48,7 @@ export default function InstallPrompt() {
   }, []);
 
   // Hide inside the native Android APK or when already dismissed/installed
+  if (pathname === '/assistant') return null;
   if (isNativePlatform() || installed || hidden) return null;
 
   const ios = isIos();

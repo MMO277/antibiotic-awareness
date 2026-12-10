@@ -719,106 +719,58 @@ export default function Assistant() {
     ask(q);
   };
 
-  return (
-    <main className="wrap narrow stack">
-      <div className="asst-header">
-        <div
-          className="row"
-          style={{
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '10px',
-          }}
-        >
-          <div>
-            <h1>🤖 {isAr ? 'مساعدك الصحي الشخصي (بالمصري)' : t('asstTitle')}</h1>
-            <p className="muted" style={{ margin: 0 }}>
-              {isAr
-                ? 'كلمني بالمصري براحتك! اسألني عن أي مضاد حيوي، أو قولي أسجل حساسيتك، أدويتك، أمراضك المزمنة، أو أظبطلك منبه للجرعات.'
-                : 'Ask clinical questions or manage your Health Profile, prescriptions, and reminders via natural commands or uploads.'}
-            </p>
-          </div>
-          <div className="row" style={{ gap: '8px', flexWrap: 'wrap' }}>
-            <Link to="/health-profile" className="btn small ghost">
-              👤 {isAr ? 'ملفي الصحي' : 'Health Profile'}
-            </Link>
-            <button
-              type="button"
-              className="btn small"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-            >
-              📎 {isAr ? 'صور / ارفع روشتة أو تحليل' : 'Upload Rx / Lab'}
-            </button>
-            <button
-              type="button"
-              className={`btn small ${autoSpeak ? '' : 'ghost'}`}
-              onClick={() => {
-                if (autoSpeak) stopSpeech();
-                setAutoSpeak((v) => !v);
-              }}
-            >
-              🔊{' '}
-              {isAr
-                ? autoSpeak
-                  ? 'النطق الصوتي: شغال'
-                  : 'شغّل نطق الإجابات بالصوت'
-                : autoSpeak
-                  ? 'Auto-Voice: ON'
-                  : 'Enable Voice Readout'}
-            </button>
-          </div>
-        </div>
-      </div>
+  // Chip labels ship with decorative emoji; an emoji used as an icon is what the
+  // user keeps calling amateur, and where no emoji font exists it draws a box.
+  const plainChip = (label: string) =>
+    label
+      .replace(
+        /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,
+        ''
+      )
+      .replace(/\s+/g, ' ')
+      .trim();
 
-      {/* Voice & Action Callout Banner */}
-      <div
-        className="card"
-        style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #0369a1 100%)',
-          color: '#fff',
-          padding: '16px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}
-      >
-        <div>
-          <b style={{ fontSize: '1.05rem', display: 'block', marginBottom: '4px' }}>
-            🗣️{' '}
+  return (
+    <main className="asst-page">
+      <div className="asst-top">
+        <div className="asst-top-text">
+          <h1>{isAr ? 'المساعد الصحي' : t('asstTitle')}</h1>
+          <p>
             {isAr
-              ? 'اتكلم أو اكتب بالعامية المصرية وأنا هنفذ طلبك فوراً!'
-              : 'Live Voice Commands, Prescription OCR & Health Record Actions'}
-          </b>
-          <span className="small" style={{ color: '#e0f2fe' }}>
-            {isAr
-              ? 'جرب تقولي: "عندي حساسية من البنسلين"، "أنا مريض سكر وضغط"، "وزني 75 كيلو"، "باخد أوجمنتين 1 جرام كل 12 ساعة"، أو "ظبطلي منبه للفلاجيل الساعة 8 الصبح و 8 بالليل"!'
-              : 'Try saying: "Add my penicillin allergy", "Update my weight to 75 kg", "Remind me to take Augmentin at 8 AM", or upload a prescription image!'}
-          </span>
+              ? 'اسألني عن دوا أو جرعة أو روشتة، أو قولي أسجل حساسيتك وأدويَتك.'
+              : 'Ask about a medicine, a dose or a prescription, or tell me to save an allergy.'}
+          </p>
         </div>
-        <button
-          type="button"
-          className="btn"
-          onClick={toggleVoiceMic}
-          style={{
-            background: listening ? '#dc2626' : '#10b981',
-            color: '#fff',
-            fontWeight: 700,
-            padding: '10px 18px',
-            borderRadius: '999px',
-          }}
-        >
-          {listening
-            ? isAr
-              ? '⏹️ وقف المايك...'
-              : '⏹️ Stop Listening...'
-            : isAr
-              ? '🎤 دوس واتكلم بالمايك'
-              : '🎤 Tap & Speak Now'}
-        </button>
+        <div className="asst-top-actions">
+          <button
+            type="button"
+            className={`asst-icon-btn${autoSpeak ? ' is-on' : ''}`}
+            onClick={() => {
+              if (autoSpeak) stopSpeech();
+              setAutoSpeak((v) => !v);
+            }}
+            aria-label={isAr ? 'نطق الإجابات بالصوت' : 'Read answers aloud'}
+            title={isAr ? 'نطق الإجابات بالصوت' : 'Read answers aloud'}
+            aria-pressed={autoSpeak}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" />
+              <path d="M16 9.2a4 4 0 0 1 0 5.6" />
+              <path d="M18.6 6.6a7.5 7.5 0 0 1 0 10.8" />
+            </svg>
+          </button>
+          <Link
+            to="/health-profile"
+            className="asst-icon-btn"
+            aria-label={isAr ? 'ملفي الصحي' : 'Health profile'}
+            title={isAr ? 'ملفي الصحي' : 'Health profile'}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="8.2" r="3.4" />
+              <path d="M4.9 20c.6-3.6 3.6-5.6 7.1-5.6s6.5 2 7.1 5.6" />
+            </svg>
+          </Link>
+        </div>
       </div>
 
       {voiceNote && (
@@ -827,13 +779,34 @@ export default function Assistant() {
         </div>
       )}
 
-      <section className="card stack" aria-label={t('asstTitle')}>
-        <div className="chat" aria-live="polite">
+      <section className="asst-chat" aria-label={t('asstTitle')}>
+        <div className="asst-thread" aria-live="polite">
           {msgs.length === 0 && (
-            <div className="msg bot">
-              {isAr
-                ? 'منورني يا فندم! أنا مساعدك الصحي الشخصي. قولي عايز تعمل إيه في ملفك الصحي أو اسألني أي سؤال يخطر في بالك بالمصري، أو دوس على زرار 📎 لو معاك صورة روشتة أو تحليل عايزني أقرأهولك.'
-                : 'Welcome to your AI Personal Health Assistant! Choose a quick action below, type a command, or attach a prescription/lab image using 📎.'}
+            <div className="asst-empty">
+              <span className="asst-empty-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 12.2c0 3.6-3.6 6.4-8 6.4-.9 0-1.8-.1-2.6-.3L4.6 20l1.1-3.2C4.5 15.6 4 14 4 12.2 4 8.6 7.6 5.8 12 5.8s8 2.8 8 6.4Z" />
+                </svg>
+              </span>
+              <b>{isAr ? 'اسألني أي حاجة' : 'Ask me anything'}</b>
+              <p>
+                {isAr
+                  ? 'دواء، جرعة، روشتة، حساسية، أو منبه. اكتب تحت أو دوس على واحد من الاقتراحات.'
+                  : 'A medicine, a dose, a prescription, an allergy or a reminder. Type below or pick a suggestion.'}
+              </p>
+              <div className="asst-suggest">
+                {smartActionChips.slice(0, 4).map((sc) => (
+                  <button
+                    key={sc.label}
+                    type="button"
+                    className="asst-suggest-chip"
+                    onClick={() => ask(sc.prompt)}
+                    disabled={loading}
+                  >
+                    {plainChip(sc.label)}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -903,15 +876,15 @@ export default function Assistant() {
                     >
                       {m.actionProposal
                         ? isAr
-                          ? '⚡ إجراء جاهز للتأكيد في حسابك'
-                          : '⚡ Proposed Health Action — Confirmation Required'
+                          ? 'إجراء جاهز للتأكيد في حسابك'
+                          : 'Proposed health action — confirmation required'
                         : m.isSystemActionResult
                           ? isAr
-                            ? '📋 بيانات متسجلة في ملفك الصحي'
-                            : '📋 Saved Patient Health Record'
+                            ? 'بيانات متسجلة في ملفك الصحي'
+                            : 'Saved patient health record'
                           : isAr
-                            ? '✨ مساعدك الصيدلاني الذكي'
-                            : '✨ Structured Medical Answer'}
+                            ? 'مساعدك الصيدلاني الذكي'
+                            : 'Structured medical answer'}
                     </span>
                     {plainForSpeech && (
                       <button
@@ -920,7 +893,7 @@ export default function Assistant() {
                         onClick={() => speakText(plainForSpeech, lang)}
                         title={isAr ? 'اسمع الإجابة بالصوت' : 'Listen to answer'}
                       >
-                        🔊 {isAr ? 'اسمع الإجابة' : 'Listen'}
+                        {isAr ? 'اسمع الإجابة' : 'Listen'}
                       </button>
                     )}
                   </div>
@@ -957,7 +930,7 @@ export default function Assistant() {
                             fontSize: '0.84rem',
                           }}
                         >
-                          💊 {pick(l.label, lang)}
+                          {pick(l.label, lang)}
                         </Link>
                       ))}
                     </div>
@@ -994,14 +967,14 @@ export default function Assistant() {
                       fontSize: '0.82rem',
                     }}
                   >
-                    ✅ {isAr ? 'إرشادات الطوارئ والسلامة' : 'Verified Safety Protocol'}
+                    {isAr ? 'إرشادات الطوارئ والسلامة' : 'Verified Safety Protocol'}
                   </span>
                   <button
                     type="button"
                     className="chip"
                     onClick={() => speakText(plainForSpeech, lang)}
                   >
-                    🔊 {isAr ? 'اسمع الإجابة' : 'Listen'}
+                    {isAr ? 'اسمع الإجابة' : 'Listen'}
                   </button>
                 </div>
                 <FormattedClinicalText text={plainForSpeech} />
@@ -1015,7 +988,7 @@ export default function Assistant() {
           {uploadProgress !== null && (
             <div className="msg bot loading-msg">
               <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                🔍{' '}
+                
                 {isAr
                   ? `بقرألك الصورة وبجهز البيانات (${uploadProgress}%)...`
                   : `Analyzing medical document (${uploadProgress}%)...`}
@@ -1050,7 +1023,8 @@ export default function Assistant() {
         </div>
 
         {/* Smart Personal Health Action Chips */}
-        <div className="chips" style={{ marginBottom: '4px' }}>
+        {msgs.length > 0 && (
+        <div className="asst-chips">
           {smartActionChips.map((sc) => (
             <button
               key={sc.label}
@@ -1065,13 +1039,15 @@ export default function Assistant() {
                 fontWeight: 700,
               }}
             >
-              {sc.label}
+              {plainChip(sc.label)}
             </button>
           ))}
         </div>
+        )}
 
         {/* General Awareness Question Chips */}
-        <div className="chips">
+        {msgs.length > 0 && (
+        <div className="asst-chips">
           {(CHIPS[lang] || CHIPS.en).map((c) => (
             <button
               key={c}
@@ -1080,10 +1056,11 @@ export default function Assistant() {
               onClick={() => ask(c)}
               disabled={loading}
             >
-              {c}
+              {plainChip(c)}
             </button>
           ))}
         </div>
+        )}
 
         <input
           ref={fileInputRef}
@@ -1093,32 +1070,35 @@ export default function Assistant() {
           onChange={handleFileAttachment}
         />
 
-        <form className="chatform" onSubmit={submit}>
+        <form className="asst-composer" onSubmit={submit}>
           <button
             type="button"
-            className="btn ghost"
+            className="asst-icon-btn"
             onClick={() => fileInputRef.current?.click()}
             title={
               isAr
                 ? 'ارفع صورة روشتة أو تحليل أو تقرير طبي'
                 : 'Attach prescription, lab result, or medical report'
             }
+            aria-label={isAr ? 'إرفاق صورة' : 'Attach an image'}
             disabled={loading}
           >
-            📎
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20.5 11.5 12 20a5 5 0 0 1-7.1-7.1l8.2-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.1 8.1a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3" />
+            </svg>
           </button>
           <button
             type="button"
-            className="btn ghost"
+            className={`asst-icon-btn${listening ? ' is-recording' : ''}`}
             onClick={toggleVoiceMic}
             title={isAr ? 'اتكلم بالمايك' : 'Speak with microphone'}
-            style={{
-              background: listening ? '#fee2e2' : undefined,
-              borderColor: listening ? '#dc2626' : undefined,
-              color: listening ? '#dc2626' : undefined,
-            }}
+            aria-label={isAr ? 'اتكلم بالمايك' : 'Speak with microphone'}
           >
-            {listening ? '⏹️' : '🎤'}
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="9" y="3.2" width="6" height="10.6" rx="3" />
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+              <path d="M12 18v2.6" />
+            </svg>
           </button>
           <input
             value={q}
@@ -1132,12 +1112,12 @@ export default function Assistant() {
             aria-label={t('asstPlaceholder')}
             disabled={loading}
           />
-          <button className="btn" disabled={loading || !q.trim()}>
-            {loading ? '...' : isAr ? 'ابعت' : t('asstSend')}
+          <button type="submit" className="asst-send" disabled={loading || !q.trim()}>
+            {loading ? '···' : isAr ? 'ابعت' : t('asstSend')}
           </button>
         </form>
       </section>
-      <p className="alert">{t('asstScope')}</p>
+      <p className="asst-scope">{t('asstScope')}</p>
     </main>
   );
 }

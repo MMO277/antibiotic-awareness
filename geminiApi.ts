@@ -805,7 +805,7 @@ export class AiBackendUnavailableError extends Error {
  * never in the browser. Fill this in after the proxy is deployed, or set
  * VITE_AI_PROXY_URL at build time.
  */
-const AI_PROXY_URL = '';
+const AI_PROXY_URL = 'https://antibiotic-assistant.mo2.workers.dev';
 
 export function getAiProxyUrl(): string {
   const fromEnv =
@@ -840,14 +840,6 @@ export async function askGemini(
 
   const fullPrompt = webContextForAi ? `${question}\n\n${webContextForAi}` : question;
 
-  const compactHistory = history
-    .slice(-6)
-    .filter((m) => Boolean(m.text && m.text.trim()))
-    .map((m) => ({
-      role: m.who === 'me' ? 'user' : 'assistant',
-      content: m.text.slice(0, 800),
-    }));
-
   // 1) The server-side proxy. This is the only network route a question may take.
   const proxy = getAiProxyUrl();
   if (proxy) {
@@ -858,15 +850,28 @@ export async function askGemini(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: ctrl.signal,
+        // The worker is a transparent Gemini proxy: it takes a GenerateContentRequest
+        // and returns Google's response unchanged. No key, no model choice here.
         body: JSON.stringify({
-          system: dynamicSystemPrompt,
-          messages: [...compactHistory, { role: 'user', content: fullPrompt }],
+          systemInstruction: { parts: [{ text: dynamicSystemPrompt }] },
+          contents: [
+            ...history.slice(-6).map((m) => ({
+              role: m.who === 'me' ? 'user' : 'model',
+              parts: [{ text: (m.text || '').slice(0, 500) }],
+            })),
+            { role: 'user', parts: [{ text: fullPrompt }] },
+          ],
+          generationConfig: { temperature: 0.35, maxOutputTokens: 850 },
         }),
       });
       clearTimeout(timer);
       if (res.ok) {
         const data = await res.json();
-        const reply = typeof data?.reply === 'string' ? data.reply : '';
+        const reply = Array.isArray(data?.candidates?.[0]?.content?.parts)
+          ? data.candidates[0].content.parts
+              .map((part: { text?: string }) => part?.text || '')
+              .join('')
+          : '';
         if (isValidCloudReply(reply)) return cleanAssistantMarkdown(reply);
       }
     } catch {
