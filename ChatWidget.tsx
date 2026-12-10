@@ -15,7 +15,13 @@ import {
   extractAnswerPlainText,
   isDirectVerifiedMatch,
 } from './assistantLogic';
-import { askGemini, ChatMessage, cleanAssistantMarkdown, isCustomApiKey } from './geminiApi';
+import {
+  askGemini,
+  AiBackendUnavailableError,
+  ChatMessage,
+  cleanAssistantMarkdown,
+  isCustomApiKey,
+} from './geminiApi';
 import {
   isVoiceRecognitionSupported,
   speakText,
@@ -371,6 +377,23 @@ export default function ChatWidget() {
       if (speakReply) speakText(finalText, lang);
       return;
     } catch (err) {
+      if (err instanceof AiBackendUnavailableError) {
+        setMsgs((m) => [
+          ...m,
+          {
+            id: `msg-${Date.now()}-noai`,
+            who: 'bot',
+            text: isAr
+              ? 'المساعد الذكي مش متاح دلوقتي: الخادم مش متوصل. مش هبعت سؤالك لأي مكان تاني.'
+              : 'The AI assistant is unavailable: its backend is not connected. Your question was not sent anywhere.',
+            date,
+            isAi: true,
+            isNotice: true,
+          },
+        ]);
+        setLoading(false);
+        return;
+      }
       console.warn('AI fallback in widget:', err);
     }
 
@@ -811,6 +834,22 @@ export default function ChatWidget() {
             )}
 
             {msgs.map((m, i) => {
+
+              if (m.isNotice) {
+
+                return (
+
+                  <div key={m.id || i} className="msg bot notice-msg" role="status">
+
+                    <div className="notice-head">{isAr ? 'المساعد الذكي مش متاح' : 'Assistant unavailable'}</div>
+
+                    <div>{m.text}</div>
+
+                  </div>
+
+                );
+
+              }
               if (m.who === 'me') {
                 return (
                   <div key={m.id || i} className="msg me">

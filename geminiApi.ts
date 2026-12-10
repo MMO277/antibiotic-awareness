@@ -11,10 +11,11 @@ import {
 import { db, configured as firebaseConfigured } from './firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
-const ENV_GEMINI_KEY =
-  (typeof import.meta !== 'undefined' &&
-    (import.meta.env?.VITE_GEMINI_API_KEY || import.meta.env?.VITE_FIREBASE_API_KEY)) ||
-  '';
+// No provider key is ever built into the browser bundle. The only key this module
+// accepts on the client is one the user typed themselves into their own browser
+// (localStorage). `VITE_FIREBASE_API_KEY` is deliberately NOT used as an AI key:
+// it is the public Firebase web key and it ships in the bundle for Firestore.
+const ENV_GEMINI_KEY = '';
 
 let cachedCloudAiKey = '';
 let cloudKeyLoaded = false;
@@ -272,8 +273,9 @@ async function gtxTranslate(text: string, sl: string, tl: string): Promise<strin
 }
 
 /**
- * Calls an OpenAI-compatible `/chat/completions` endpoint directly first,
- * and if the browser blocks it due to CORS (`TypeError`), retries automatically via `corsproxy.io`!
+ * Calls an OpenAI-compatible `/chat/completions` endpoint directly, once.
+ * There is no CORS-proxy retry: relaying a medical question through a public
+ * proxy would hand it to a third party.
  */
 async function callOpenAiCompatibleEndpoint(params: {
   url: string;
@@ -297,10 +299,9 @@ async function callOpenAiCompatibleEndpoint(params: {
     stream: false,
   });
 
-  const urlsToTry = [
-    url,
-    `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-  ];
+  // One direct call only. A public CORS proxy would mean the whole question body
+  // (and any patient context attached to it) is relayed through a third party.
+  const urlsToTry = [url];
 
   for (const targetUrl of urlsToTry) {
     const ctrl = new AbortController();
@@ -329,7 +330,7 @@ async function callOpenAiCompatibleEndpoint(params: {
       }
     } catch {
       clearTimeout(timer);
-      // Network/CORS error on direct URL -> loop continues to corsproxy.io
+      // Network/CORS error on the direct URL: give up, never relay elsewhere
     }
   }
   return null;
@@ -339,89 +340,10 @@ async function callOpenAiCompatibleEndpoint(params: {
  * Fetches FRESH Arabic/Global news snippets from Google News RSS (`news.google.com/rss/search`)
  * Strictly filters out stale articles when asking about today/recent events!
  */
-async function fetchLiveGoogleNewsSnippets(query: string, maxAgeDays = 30): Promise<string[]> {
-  const q = query.trim();
-  if (!q) return [];
-
-  let searchQ = q
-    .replace(/مين هيلعب انهارده|مين هيلعب النهارده|مين بيلعب النهارده/g, 'مواعيد مباريات اليوم')
-    .replace(/خلص كام/g, 'نتيجة مباراة')
-    .replace(/الجاي امتي|الجاي إمتى/g, 'موعد مباراة القادمة')
-    .replace(/امتي|إمتى/g, 'موعد');
-
-  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(
-    searchQ
-  )}&hl=ar&gl=EG&ceid=EG:ar`;
-
-  const nowMs = Date.now();
-  const maxAgeMs = maxAgeDays * 24 * 60 * 60 * 1000;
-
-  // 1) Try rss2json
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    const res = await fetch(
-      `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
-      { signal: ctrl.signal }
-    );
-    clearTimeout(timer);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.items) && data.items.length > 0) {
-        const freshItems = data.items.filter((item: any) => {
-          if (!item.pubDate) return true;
-          const dt = new Date(item.pubDate).getTime();
-          return Number.isNaN(dt) || nowMs - dt <= maxAgeMs;
-        });
-        const chosen = (freshItems.length > 0 ? freshItems : data.items).slice(0, 5);
-        return chosen.map((item: any) => {
-          const title = (item.title || '').replace(/\s+/g, ' ').trim();
-          const pubDate = item.pubDate ? item.pubDate.split(' ')[0] : '';
-          return `• ${pubDate ? `[${pubDate}] ` : ''}${title}`;
-        });
-      }
-    }
-  } catch {
-    /* fallback to allorigins */
-  }
-
-  // 2) Try allorigins.win/raw XML parsing
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    const res = await fetch(
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`,
-      { signal: ctrl.signal }
-    );
-    clearTimeout(timer);
-    if (res.ok) {
-      const xml = await res.text();
-      const itemMatches = Array.from(xml.matchAll(/<item>([\s\S]*?)<\/item>/g)).slice(0, 8);
-      const snippets: string[] = [];
-      for (const m of itemMatches) {
-        const block = m[1];
-        const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/);
-        const dateMatch = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
-        const title = (titleMatch?.[1] || '')
-          .replace(/<!\[CDATA\[|\]\]>/g, '')
-          .replace(/&quot;/g, '"')
-          .replace(/&amp;/g, '&')
-          .trim();
-        const rawDate = dateMatch?.[1] || '';
-        const dtMs = rawDate ? new Date(rawDate).getTime() : NaN;
-        if (!Number.isNaN(dtMs) && nowMs - dtMs > maxAgeMs) continue;
-        const dateStr = !Number.isNaN(dtMs) ? new Date(dtMs).toLocaleDateString('ar-EG') : '';
-        if (title) {
-          snippets.push(`• ${dateStr ? `[${dateStr}] ` : ''}${title}`);
-        }
-        if (snippets.length >= 5) break;
-      }
-      if (snippets.length > 0) return snippets;
-    }
-  } catch {
-    /* ignore */
-  }
-
+async function fetchLiveGoogleNewsSnippets(_query: string, _maxAgeDays = 30): Promise<string[]> {
+  // Removed on purpose: this used to send the user's own wording to rss2json.com
+  // and allorigins.win to read Google News. A question must not leave the device.
+  // Live lookups belong on the proxy, server-side.
   return [];
 }
 
@@ -733,6 +655,11 @@ async function gatherLiveInternetContext(rawQuestion: string): Promise<{
   directFormattedReply: string | null;
   webContextForAi: string;
 }> {
+  // Live lookups send the user's own wording to third-party feeds (RSS readers,
+  // news search). Until the proxy can do that fetching server-side, a question
+  // stays on the device.
+  if (!getAiProxyUrl()) return { directFormattedReply: null, webContextForAi: '' };
+
   const q = rawQuestion.trim();
   if (!q) return { directFormattedReply: null, webContextForAi: '' };
 
@@ -865,15 +792,38 @@ export interface ChatMessage {
   text: string;
 }
 
+export class AiBackendUnavailableError extends Error {
+  constructor() {
+    super('AI_BACKEND_UNAVAILABLE');
+    this.name = 'AiBackendUnavailableError';
+  }
+}
+
+/**
+ * Base URL of the server-side AI proxy (a Cloudflare Worker or Cloud Function).
+ * Every question goes here and only here: the provider key lives in the proxy,
+ * never in the browser. Fill this in after the proxy is deployed, or set
+ * VITE_AI_PROXY_URL at build time.
+ */
+const AI_PROXY_URL = '';
+
+export function getAiProxyUrl(): string {
+  const fromEnv =
+    (typeof import.meta !== 'undefined' &&
+      (import.meta.env as Record<string, string | undefined>)?.VITE_AI_PROXY_URL) ||
+    '';
+  return String(fromEnv || AI_PROXY_URL).trim().replace(/\/+$/, '');
+}
+
+export function isAiBackendAvailable(): boolean {
+  return getAiProxyUrl().length > 0;
+}
+
 export async function askGemini(
   question: string,
   history: ChatMessage[] = [],
   rawUserQuestion?: string
 ): Promise<string> {
-  let key = getApiKey();
-  if (!key) {
-    key = await loadSharedCloudAiKey();
-  }
   const emerg = getCurrentEmergencyInfo();
   const dynamicSystemPrompt = SYSTEM_PROMPT.replace(
     'الإسعاف المصري (123)',
@@ -886,148 +836,52 @@ export async function askGemini(
     question
   ).trim();
 
-  // Gather real-time internet data (ESPN Scoreboard, Google News Egypt RSS, Weather, Currency, Prayer)
   const { directFormattedReply, webContextForAi } = await gatherLiveInternetContext(cleanUserQ);
 
-  const questionWithLiveWeb = webContextForAi
-    ? `${cleanUserQ}\n\n${webContextForAi}`
-    : cleanUserQ;
+  const fullPrompt = webContextForAi ? `${question}\n\n${webContextForAi}` : question;
 
-  const fullPromptForKeyedModels = webContextForAi
-    ? `${question}\n\n${webContextForAi}`
-    : question;
-
-  // 1) Official Google Gemini API (when a valid AIza... key is present)
-  if (key && key.startsWith('AIza')) {
-    for (const geminiModel of ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${key}`;
-        const recentHistory = history.slice(-6);
-        const contents = [
-          ...recentHistory.map((m) => ({
-            role: m.who === 'me' ? 'user' : 'model',
-            parts: [{ text: (m.text || '').slice(0, 500) }],
-          })),
-          {
-            role: 'user',
-            parts: [{ text: fullPromptForKeyedModels }],
-          },
-        ];
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: dynamicSystemPrompt }] },
-            contents,
-            generationConfig: { temperature: 0.35, maxOutputTokens: 850 },
-          }),
-        });
-        clearTimeout(timer);
-
-        if (response.ok) {
-          const data = await response.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (isValidCloudReply(reply)) return cleanAssistantMarkdown(reply);
-        }
-      } catch {
-        clearTimeout(timer);
-      }
-    }
-  }
-
-  // 1B) Groq Cloud API (if `gsk_...` key is present)
-  if (key && key.startsWith('gsk_')) {
-    const groqReply = await callOpenAiCompatibleEndpoint({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
-      model: 'llama-3.3-70b-versatile',
-      apiKey: key,
-      messages: [
-        { role: 'system', content: dynamicSystemPrompt },
-        ...history.slice(-6).map((m) => ({
-          role: m.who === 'me' ? 'user' : 'assistant',
-          content: (m.text || '').slice(0, 400),
-        })),
-        { role: 'user', content: fullPromptForKeyedModels },
-      ],
-    });
-    if (groqReply) return groqReply;
-  }
-
-  // Build concise message history for the Keyless Anonymous LLM Gateways
   const compactHistory = history
-    .slice(-4)
+    .slice(-6)
     .filter((m) => Boolean(m.text && m.text.trim()))
     .map((m) => ({
       role: m.who === 'me' ? 'user' : 'assistant',
-      content: m.text.slice(0, 300),
+      content: m.text.slice(0, 800),
     }));
 
-  const isMedicalOrActionQuery =
-    /(دوا|دواء|مضاد|جرعه|جرعة|مرض|حساسيه|حساسية|سجل|ضيف|منبه|روشته|روشتة|تحليل|ملفي|الم|وجع|سعر|بديل)/i.test(
-      cleanUserQ
-    );
-  const effectiveUserContent = isMedicalOrActionQuery
-    ? `${question.slice(0, 800)}${webContextForAi ? `\n${webContextForAi}` : ''}`
-    : questionWithLiveWeb;
-
-  const compactMessages = [
-    { role: 'system', content: COMPACT_CLOUD_SYSTEM_PROMPT },
-    ...compactHistory,
-    { role: 'user', content: effectiveUserContent },
-  ];
-
-  // 2) KEYLESS PROVIDER A: OVHcloud Anonymous AI Endpoints (Llama 3.3 70B, GPT-OSS 120B, Qwen 3.8 27B - No API Key Required!)
-  for (const ovhModel of [
-    'Meta-Llama-3_3-70B-Instruct',
-    'gpt-oss-120b',
-    'Qwen3.8-27B',
-    'Mistral-Small-3.2-24B-Instruct',
-  ]) {
-    const ovhReply = await callOpenAiCompatibleEndpoint({
-      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
-      model: ovhModel,
-      messages: compactMessages,
-      timeoutMs: 9500,
-    });
-    if (ovhReply) return ovhReply;
+  // 1) The server-side proxy. This is the only network route a question may take.
+  const proxy = getAiProxyUrl();
+  if (proxy) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const res = await fetch(`${proxy}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          system: dynamicSystemPrompt,
+          messages: [...compactHistory, { role: 'user', content: fullPrompt }],
+        }),
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const reply = typeof data?.reply === 'string' ? data.reply : '';
+        if (isValidCloudReply(reply)) return cleanAssistantMarkdown(reply);
+      }
+    } catch {
+      clearTimeout(timer);
+    }
   }
 
-  // 3) KEYLESS PROVIDER B: Kilo Code Free AI Gateway (`kilo-auto/free`, `openrouter/free` - 200 req/hr per IP, No API Key Required!)
-  for (const kiloModel of [
-    'kilo-auto/free',
-    'openrouter/free',
-    'nvidia/nemotron-3.5-lightning:free',
-  ]) {
-    const kiloReply = await callOpenAiCompatibleEndpoint({
-      url: 'https://api.kilo.ai/api/gateway/chat/completions',
-      model: kiloModel,
-      messages: compactMessages,
-      timeoutMs: 9500,
-    });
-    if (kiloReply) return kiloReply;
-  }
-
-  // 4) KEYLESS PROVIDER C: LLM7.io Anonymous Turbo Gateway (`gpt-oss:20b`, `mistral-Nemo-Instruct-2407` - No API Key Required!)
-  for (const llm7Model of ['gpt-oss:20b', 'mistral-Nemo-Instruct-2407', 'default']) {
-    const llm7Reply = await callOpenAiCompatibleEndpoint({
-      url: 'https://api.llm7.io/v1/chat/completions',
-      model: llm7Model,
-      messages: compactMessages,
-      timeoutMs: 9000,
-    });
-    if (llm7Reply) return llm7Reply;
-  }
-
-  // 5) If we already fetched verified live internet data (Today's ESPN Matches / Team Schedule / Weather / Currency / Prayer), return it cleanly!
+  // 2) Verified live data (match times, weather, currency) is fetched and formatted
+  //    locally from public feeds; it needs no model and no key.
   if (directFormattedReply) {
     return cleanAssistantMarkdown(directFormattedReply);
   }
 
-  throw new Error('ALL_AI_ENDPOINTS_UNAVAILABLE');
+  // No proxy configured, no answer. Never fall back to a keyless public gateway.
+  throw new AiBackendUnavailableError();
 }
 
 export interface VisionAnalysisResult {
@@ -1769,24 +1623,17 @@ export async function performBrowserTesseractOcr(imageDataUrl: string): Promise<
  * or hallucinate a drug name from the prompt. Filters out refusals or conversational replies.
  */
 async function runZeroHintVisionOcr(dataUri: string): Promise<string> {
+  const proxy = getAiProxyUrl();
+  if (!proxy) return '';
   try {
     const visionPrompt =
       'Transcribe ONLY the exact visible text and numbers (Arabic and English) printed on the package or written on the paper in this image. Do NOT guess, do NOT add examples, and do NOT write sentences. If no text is readable, reply with the single word: NONE';
-    const res = await fetch('https://text.pollinations.ai/openai', {
+    const res = await fetch(`${proxy}/vision`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'openai',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: visionPrompt },
-              { type: 'image_url', image_url: { url: dataUri } },
-            ],
-          },
-        ],
-        temperature: 0.0,
+        prompt: visionPrompt,
+        image: dataUri,
       }),
     });
     if (!res.ok) return '';
@@ -1811,6 +1658,10 @@ async function runZeroHintVisionOcr(dataUri: string): Promise<string> {
  */
 async function runCloudOcrNonColliding(dataUri: string): Promise<string> {
   const texts: string[] = [];
+
+  // A prescription photo is medical data: it only leaves the device when the
+  // server-side proxy is the destination. Otherwise local OCR does the work.
+  if (!getAiProxyUrl()) return '';
 
   // 1) Engine 1 with 'ara' reads both Arabic and English/Latin characters
   try {

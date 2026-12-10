@@ -978,3 +978,25 @@ header.top .hdr-acct-menu { z-index: 310 !important; }
   cursor: pointer;
 }
 [data-theme="dark"] .install-strip { background: #0d2133; border: 1px solid rgba(255, 255, 255, .1); }
+
+/* ── Honest service notice (no AI backend connected) ───────────────────── */
+.notice-msg {
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #7c2d12;
+  border-radius: 14px;
+  padding: 12px 14px;
+  line-height: 1.75;
+  font-weight: 600;
+}
+.notice-msg .notice-head {
+  font-size: 0.82rem;
+  font-weight: 800;
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+[data-theme="dark"] .notice-msg {
+  background: #2a1f16;
+  border-color: #5a3d26;
+  color: #fde7cf;
+}

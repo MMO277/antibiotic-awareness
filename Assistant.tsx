@@ -13,7 +13,14 @@ import {
   extractAnswerPlainText,
   isDirectVerifiedMatch,
 } from './assistantLogic';
-import { askGemini, ChatMessage, cleanAssistantMarkdown, isCustomApiKey } from './geminiApi';
+import {
+  askGemini,
+  AiBackendUnavailableError,
+  ChatMessage,
+  cleanAssistantMarkdown,
+  isAiBackendAvailable,
+  isCustomApiKey,
+} from './geminiApi';
 import {
   isVoiceRecognitionSupported,
   speakText,
@@ -447,6 +454,28 @@ export default function Assistant() {
       if (shouldSpeakReply) speakText(finalText, lang);
       return;
     } catch (err) {
+      if (err instanceof AiBackendUnavailableError) {
+        // No server-side AI backend is connected. Say so plainly instead of
+        // sending the question anywhere else or inventing an answer.
+        const noticeText = contextualResult.handledFast
+          ? contextualResult.replyText
+          : isAr
+            ? 'المساعد الذكي مش متاح دلوقتي: الخادم اللي بيشغّل الإجابات مش متوصل. مش هبعت سؤالك لأي مكان تاني، ومش هخترع لك إجابة. جرّب تاني بعد شوية.'
+            : 'The AI assistant is unavailable: its server backend is not connected. I will not send your question anywhere else, and I will not invent an answer. Please try again later.';
+        setMsgs((m) => [
+          ...m,
+          {
+            id: `msg-${Date.now()}-noai`,
+            who: 'bot',
+            text: noticeText,
+            date,
+            isAi: true,
+            isNotice: !contextualResult.handledFast,
+          },
+        ]);
+        setLoading(false);
+        return;
+      }
       console.warn('AI fallback to local reply:', err);
     }
 
@@ -809,6 +838,16 @@ export default function Assistant() {
           )}
 
           {msgs.map((m, i) => {
+            if (m.isNotice) {
+              return (
+                <div key={m.id || i} className="msg bot notice-msg" role="status">
+                  <div className="notice-head">
+                    {isAr ? 'المساعد الذكي مش متاح' : 'Assistant unavailable'}
+                  </div>
+                  <div>{m.text}</div>
+                </div>
+              );
+            }
             if (m.who === 'me') {
               return (
                 <div key={m.id || i} className="msg me">

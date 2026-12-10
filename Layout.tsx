@@ -903,6 +903,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <div className="hdr-acct" ref={acctMenuRef}>
               <button
                 type="button"
+                ref={hamburgerBtnRef}
                 className={`hdr-icon-btn hdr-acct-btn${acctMenuOpen ? ' is-open' : ''}`}
                 onClick={() => setAcctMenuOpen((v) => !v)}
                 aria-haspopup="menu"
@@ -933,6 +934,17 @@ export default function Layout({ children }: { children: ReactNode }) {
                     <b>{user ? user.displayName || user.email?.split('@')[0] : tr(lang, 'زائر', 'Guest', 'Invité', 'Invitado')}</b>
                     <span>{user ? user.email : tr(lang, 'مش مسجل دخول', 'Not signed in', 'Non connecté', 'Sin sesión')}</span>
                   </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="hdr-acct-item hdr-acct-all"
+                    onClick={() => {
+                      setAcctMenuOpen(false);
+                      openDrawer();
+                    }}
+                  >
+                    {tr(lang, 'كل الأقسام', 'All sections', 'Toutes les rubriques', 'Todas las secciones')}
+                  </button>
                   {user ? (
                     <>
                       <Link
@@ -1013,35 +1025,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               </svg>
             </Link>
 
-            {/* Settings: opens the same drawer as the menu button */}
-            <button
-              type="button"
-              className="hdr-icon-btn header-settings-btn"
-              onClick={openDrawer}
-              aria-label={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
-              title={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3.1" />
-                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4.6a2 2 0 1 1 4 0A1.7 1.7 0 0 0 18.4 5.8l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 22 11.5a2 2 0 1 1 0 4Z" transform="translate(-1 1) scale(.92)" />
-              </svg>
-            </button>
-
             {/* 4-Language Switcher Dropdown (keeps .lang class on direct child of .header-actions) */}
-            {/* 3-Lines Hamburger Menu Button ("All Sections" Trigger) */}
-            <button
-              type="button"
-              ref={hamburgerBtnRef}
-              className="hamburger-btn"
-              onClick={openDrawer}
-              aria-expanded={drawerOpen && !drawerClosing}
-              aria-controls="site-sections-drawer"
-              aria-label={tr(lang, 'فتح القائمة', 'Open menu', 'Ouvrir le menu', 'Abrir menú')}
-              title={tr(lang, 'أقسام الموقع الكاملة', 'All Site Sections', 'Toutes les rubriques', 'Todas las secciones')}
-            >
-              <span className="hamburger-icon" aria-hidden="true"><Icon from="☰" size={20} /></span>
-              <span className="hamburger-text">{tr(lang, 'كل الأقسام', 'Menu', 'Menu', 'Menú', 'Menü')}</span>
-            </button>
           </div>
         </div>
 

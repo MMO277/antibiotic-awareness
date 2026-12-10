@@ -38,6 +38,8 @@ export interface EnhancedChatUiMessage extends ChatUiMessage {
   isSystemActionResult?: boolean;
   actionResultSuccess?: boolean;
   links?: ReplyLink[];
+  /** A plain service notice, not an AI answer. Rendered without the assistant badge. */
+  isNotice?: boolean;
 }
 
 export type GeneralHealthTopicKey =
