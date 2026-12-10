@@ -1,4 +1,5 @@
 import { pick, tr } from './types';
+import { Icon } from './Icon';
 import { useEmergencyLocation, pickCountryName } from './emergencyLocation';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -103,6 +104,7 @@ export default function ChatWidget() {
   const { messages: msgs, setMessages: setMsgs } = useSyncedAiConversation(user?.uid);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
@@ -590,60 +592,60 @@ export default function ChatWidget() {
   return (
     <aside className="chat-widget-root" aria-label="Smart Assistant & Emergency Widget">
       {!isOpen && !sosOpen && !isOnAssistantPage && !location.pathname.startsWith('/research-study') && !location.pathname.startsWith('/admin') && (
-        <div className="floating-fab-stack">
+        <div className="fab-dock">
+          {fabOpen && (
+            <div className="fab-menu" role="menu" aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}>
+              <button
+                type="button"
+                role="menuitem"
+                className="fab-menu-item fab-menu-sos"
+                onClick={() => {
+                  setSosOpen(true);
+                  setIsOpen(false);
+                  setFabOpen(false);
+                }}
+              >
+                <Icon from="🚨" size={20} />
+                <span>
+                  <b>{isAr ? `طوارئ ${emergency.number}` : `SOS ${emergency.number}`}</b>
+                  <small>{isAr ? 'إسعاف وتوجيه عاجل' : 'Emergency guidance'}</small>
+                </span>
+              </button>
+              <Link role="menuitem" to="/scan" className="fab-menu-item" onClick={() => setFabOpen(false)}>
+                <Icon from="📷" size={20} />
+                <span>
+                  <b>{isAr ? 'مسح باركود العلبة' : 'Scan box barcode'}</b>
+                  <small>{isAr ? 'بالكاميرا' : 'With the camera'}</small>
+                </span>
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                className="fab-menu-item"
+                onClick={() => {
+                  setIsOpen(true);
+                  setSosOpen(false);
+                  setFabOpen(false);
+                }}
+              >
+                <Icon from="🤖" size={20} />
+                <span>
+                  <b>{isAr ? 'المساعد الصحي' : 'Health assistant'}</b>
+                  <small>{isAr ? 'اسأل عن دواء أو عرض' : 'Ask about a drug or symptom'}</small>
+                </span>
+              </button>
+            </div>
+          )}
           <button
             type="button"
-            className="emergency-fab"
-            onClick={() => {
-              setSosOpen(true);
-              setIsOpen(false);
-            }}
-            aria-label={tr(
-              lang,
-              `طوارئ الحساسية والإسعاف (${countryName}: ${emergency.number})`,
-              `Emergency SOS (${countryName}: ${emergency.number})`,
-              `Urgences SOS (${countryName} : ${emergency.number})`,
-              `Emergencias SOS (${countryName}: ${emergency.number})`
-            )}
+            className={`fab-single${fabOpen ? ' is-open' : ''}`}
+            onClick={() => setFabOpen((o) => !o)}
+            aria-expanded={fabOpen}
+            aria-haspopup="menu"
+            aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}
           >
-            <span className="fab-icon">🚨</span>
-            <span className="fab-label">
-              {tr(
-                lang,
-                `طوارئ ${emergency.number}`,
-                `SOS ${emergency.number}`,
-                `SOS ${emergency.number}`,
-                `SOS ${emergency.number}`
-              )}
-            </span>
-            <span className="sos-pulse-dot"></span>
-          </button>
-
-          <Link
-            to="/scan"
-            className="scan-fab"
-            aria-label={isAr ? 'مسح باركود العلبة بالكاميرا' : 'Scan Box Barcode'}
-          >
-            <span className="fab-icon">📷</span>
-            <span className="fab-label">
-              {isAr ? 'مسح باركود العلبة بالكاميرا' : 'Scan Box Barcode'}
-            </span>
-          </Link>
-
-          <button
-            type="button"
-            className="chat-fab"
-            onClick={() => {
-              setIsOpen(true);
-              setSosOpen(false);
-            }}
-            aria-label={isAr ? 'افتح المساعد الصحي الذكي' : 'Open Personal Health Assistant'}
-          >
-            <span className="fab-icon">🤖</span>
-            <span className="fab-label">
-              {isAr ? 'المساعد الصحي الذكي' : 'AI Health Assistant'}
-            </span>
-            <span className="fab-badge"></span>
+            <Icon from={fabOpen ? '✕' : '⚡'} size={20} />
+            <span className="fab-single-label">{isAr ? 'إجراءات سريعة' : 'Quick actions'}</span>
           </button>
         </div>
       )}
@@ -652,7 +654,7 @@ export default function ChatWidget() {
         <div className="chat-popup sos-popup" role="dialog" aria-modal="true">
           <div className="popup-head sos-head">
             <div className="popup-title">
-              <span className="head-avatar">🚨</span>
+              <span className="head-avatar"><Icon from="🚨" size={22} /></span>
               <div>
                 <b>{isAr ? 'طوارئ الحساسية الدوائية والإسعاف' : 'Drug Allergy & Emergency SOS'}</b>
                 <div className="online-status">
@@ -666,14 +668,14 @@ export default function ChatWidget() {
               onClick={() => setSosOpen(false)}
               aria-label="Close SOS"
             >
-              ✕
+              <Icon from="✕" size={18} />
             </button>
           </div>
 
           <div className="popup-body stack" style={{ padding: '16px' }}>
             <div className="alert urgent" style={{ margin: 0 }}>
               <strong>
-                ⚠️ {isAr ? 'أعراض الصدمة التحسسية الطارئة (Anaphylaxis):' : 'Emergency Anaphylaxis Signs:'}
+                <Icon from="⚠️" size={16} /> {isAr ? 'أعراض الصدمة التحسسية الطارئة (Anaphylaxis):' : 'Emergency Anaphylaxis Signs:'}
               </strong>
               <ul style={{ margin: '6px 0 0', paddingInlineStart: '18px', fontSize: '0.9rem' }}>
                 <li>
@@ -743,7 +745,7 @@ export default function ChatWidget() {
                 }}
               >
                 <option value="AUTO">
-                  📍{' '}
+                  <Icon from="📍" size={16} />{' '}
                   {tr(
                     lang,
                     'تحديد تلقائي للموقع',
@@ -772,7 +774,7 @@ export default function ChatWidget() {
                 padding: '12px',
               }}
             >
-              📞{' '}
+              <Icon from="📞" size={16} />{' '}
               {tr(
                 lang,
                 `كلم الإسعاف فوراً — ${countryName} (${emergency.number})`,
@@ -788,7 +790,7 @@ export default function ChatWidget() {
               onClick={() => setSosOpen(false)}
               style={{ textAlign: 'center' }}
             >
-              📋{' '}
+              <Icon from="📋" size={16} />{' '}
               {isAr
                 ? 'افتح دليل الآثار الجانبية وخطوات الإسعاف الكاملة'
                 : 'Open Full Side Effects & First-Aid Guide'}
@@ -801,7 +803,7 @@ export default function ChatWidget() {
         <div className="chat-popup" role="dialog" aria-modal="true">
           <div className="popup-head">
             <div className="popup-title">
-              <span className="head-avatar">🤖</span>
+              <span className="head-avatar"><Icon from="🤖" size={22} /></span>
               <div>
                 <b>{isAr ? 'مساعدك الصحي الشخصي (بالمصري)' : 'AI Personal Health Assistant'}</b>
                 <div className="online-status">
@@ -821,7 +823,7 @@ export default function ChatWidget() {
                 title={isAr ? 'ملفي الصحي' : 'My Health Profile'}
                 onClick={() => setIsOpen(false)}
               >
-                👤
+                <Icon from="👤" size={18} />
               </Link>
               <Link
                 to="/assistant"
@@ -843,7 +845,7 @@ export default function ChatWidget() {
                 }}
                 aria-label="Close chat"
               >
-                ✕
+                <Icon from="✕" size={18} />
               </button>
             </div>
           </div>
@@ -913,7 +915,7 @@ export default function ChatWidget() {
                           className="chip"
                           onClick={() => speakText(plainText, lang)}
                         >
-                          🔊
+                          <Icon from="🔊" size={16} />
                         </button>
                       )}
                     </div>
@@ -937,7 +939,7 @@ export default function ChatWidget() {
                           <span key={l.to + k}>
                             {k > 0 && ' · '}
                             <Link to={l.to} onClick={() => setIsOpen(false)}>
-                              💊 {pick(l.label, lang)}
+                              <Icon from="💊" size={14} /> {pick(l.label, lang)}
                             </Link>
                           </span>
                         ))}
@@ -972,7 +974,7 @@ export default function ChatWidget() {
                       className="chip"
                       onClick={() => speakText(plainText, lang)}
                     >
-                      🔊
+                      <Icon from="🔊" size={16} />
                     </button>
                   </div>
                 </div>
@@ -982,7 +984,7 @@ export default function ChatWidget() {
             {uploadProgress !== null && (
               <div className="msg bot loading-msg">
                 <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                  🔍{' '}
+                  <Icon from="🔍" size={16} />{' '}
                   {isAr
                     ? `بقرألك الصورة وبجهز البيانات (${uploadProgress}%)...`
                     : `Analyzing medical document (${uploadProgress}%)...`}
@@ -1069,7 +1071,7 @@ export default function ChatWidget() {
               disabled={loading}
               style={{ padding: '6px 10px' }}
             >
-              📎
+              <Icon from="📎" size={16} />
             </button>
             <button
               type="button"
@@ -1082,7 +1084,7 @@ export default function ChatWidget() {
                 color: listening ? '#dc2626' : undefined,
               }}
             >
-              {listening ? '⏹️' : '🎤'}
+              {listening ? <Icon from="⏹️" size={16} /> : <Icon from="🎤" size={16} />}
             </button>
             <input
               value={q}

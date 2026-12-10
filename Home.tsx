@@ -1,4 +1,5 @@
 import { PersonaType } from './SmartPersonaAndSpotlight';
+import { Icon } from './Icon';
 import { PublicPartnerPlacementSection } from './PartnersDirectory';
 import { CSSProperties, FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -665,7 +666,7 @@ export default function Home() {
       <section className="modern-hero">
         <div className="wrap modern-hero-inner">
           <div className="modern-hero-kicker">
-            <span>💊</span>
+            <Icon from="💊" size={16} />
             <span>
               {tr(
                 lang,
@@ -693,7 +694,7 @@ export default function Home() {
           {/* Live Autocomplete Search Bar + Voice Search + Barcode Scanner */}
           <div ref={searchWrapRef} className="hero-live-search-wrap">
             <form onSubmit={go} className="hero-live-search-form" role="search">
-              <span className="hero-search-icon" aria-hidden="true">🔍</span>
+              <span className="hero-search-icon" aria-hidden="true"><Icon from="🔍" size={18} /></span>
               <input
                 type="search"
                 className="hero-search-input"
@@ -725,7 +726,7 @@ export default function Home() {
                   }}
                   aria-label={tr(lang, 'مسح البحث', 'Clear search')}
                 >
-                  ✕
+                  <Icon from="✕" size={18} />
                 </button>
               )}
 
@@ -737,7 +738,7 @@ export default function Home() {
                 title={tr(lang, 'ابحث بصوتك', 'Voice search')}
                 aria-label={tr(lang, 'ابحث بصوتك', 'Voice search')}
               >
-                🎤
+                <Icon from="🎤" size={18} />
               </button>
 
               {/* Direct Barcode Scanner Camera Link */}
@@ -747,7 +748,7 @@ export default function Home() {
                 title={tr(lang, 'مسح الباركود أو QR بالكاميرا', 'Scan barcode or QR with camera')}
                 aria-label={tr(lang, 'مسح الباركود بالكاميرا', 'Scan barcode')}
               >
-                📷
+                <Icon from="📷" size={18} />
               </Link>
             </form>
 
@@ -860,22 +861,22 @@ export default function Home() {
             {/* Quick Access Pill Tags under Search Bar */}
             <div className="hero-quick-tags">
               <Link to="/medicine/amoxicillin-clavulanic-acid" className="hero-quick-tag">
-                💊 {tr(lang, 'أوجمنتين', 'Augmentin')}
+                <Icon from="💊" size={18} /> {tr(lang, 'أوجمنتين', 'Augmentin')}
               </Link>
               <Link to="/complete-checkup" className="hero-quick-tag">
-                ⚡ {tr(lang, 'فحص الروشتة', 'Rx Checkup')}
+                <Icon from="⚡" size={18} /> {tr(lang, 'فحص الروشتة', 'Rx Checkup')}
               </Link>
               <Link to="/pediatric-helper" className="hero-quick-tag">
-                👶 {tr(lang, 'حاسبة الأطفال', 'Pediatric Dose')}
+                <Icon from="👶" size={18} /> {tr(lang, 'حاسبة الأطفال', 'Pediatric Dose')}
               </Link>
               <Link to="/cost-saver" className="hero-quick-tag">
-                🏷️ {tr(lang, 'البديل الأرخص', 'Cost Saver')}
+                <Icon from="🏷" size={18} /> {tr(lang, 'البديل الأرخص', 'Cost Saver')}
               </Link>
               <Link to="/green-prescription" className="hero-quick-tag">
-                🌿 {tr(lang, 'الروشتة الخضراء', 'Green Rx')}
+                <Icon from="🌿" size={18} /> {tr(lang, 'الروشتة الخضراء', 'Green Rx')}
               </Link>
               <Link to="/research-study" className="hero-quick-tag">
-                🎓 {tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
+                <Icon from="🎓" size={18} /> {tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
               </Link>
             </div>
           </div>
@@ -914,7 +915,7 @@ export default function Home() {
         >
           <div style={{ flex: '1 1 280px' }}>
             <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--teal-dark)', marginBottom: '2px' }}>
-              🎓 {tr(lang, 'جامعة الدلتا للعلوم والتكنولوجيا — كلية التمريض', 'Delta University for Science and Technology — Faculty of Nursing')}
+              <Icon from="🎓" size={18} /> {tr(lang, 'جامعة الدلتا للعلوم والتكنولوجيا — كلية التمريض', 'Delta University for Science and Technology — Faculty of Nursing')}
             </div>
             <h2 style={{ margin: '0 0 4px', fontSize: '1.08rem' }}>
               {tr(lang, 'المشاركة في الدراسة البحثية', 'Participate in the Research Study')}
@@ -952,7 +953,7 @@ export default function Home() {
                     className={`bento-persona-pill${active ? ' active' : ''}`}
                     onClick={() => handleChoosePersona(tab.id)}
                   >
-                    <span aria-hidden="true">{tab.icon}</span>
+                    <span aria-hidden="true"><Icon from={tab.icon} size={16} /></span>
                     <span>{isAr ? tab.ar : tab.en}</span>
                   </button>
                 );
@@ -983,7 +984,7 @@ export default function Home() {
                 <div>
                   <div className="bento-card-head">
                     <span className="bento-icon-box" style={{ background: `${tool.color}15`, color: tool.color }}>
-                      {tool.icon}
+                      <Icon from={tool.icon} size={20} />
                     </span>
                     <span
                       className="bento-badge"
@@ -1082,7 +1083,7 @@ export default function Home() {
         {/* Articles & Quick Audio / Quiz Strip */}
         <section>
           <div className="head">
-            <h2>📰 {t('articlesTitle')}</h2>
+            <h2><Icon from="📰" size={20} /> {t('articlesTitle')}</h2>
             <Link to="/articles" className="btn ghost small">
               {t('seeAll')} {isAr ? '←' : '→'}
             </Link>

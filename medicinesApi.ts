@@ -52,18 +52,22 @@ function seedToMedicine(s: any, extraProducts: typeof EGYPTIAN_COMMERCIAL_PRODUC
 
   extraProducts.forEach((p) => {
     const key = p.barcode ? p.barcode.trim() : p.tradeNameEn;
-    brandMap.set(key, {
-      name:
-        p.tradeNameEn +
-        ' (' +
-        p.tradeNameAr +
-        ')' +
-        (p.priceEgp ? ' - ' + p.priceEgp.toFixed(2) + ' ج.م' : ''),
-      manufacturer: p.manufacturer,
-      barcode: p.barcode || '',
-      verified: true,
-      sourceUrl: 'https://edaegypt.gov.eg',
-    });
+    if (!brandMap.has(key)) {
+      brandMap.set(key, {
+        name:
+          p.tradeNameEn +
+          ' (' +
+          p.tradeNameAr +
+          ')' +
+          (p.priceEgp ? ' - ' + p.priceEgp.toFixed(2) + ' ج.م' : ''),
+        manufacturer: p.manufacturer,
+        barcode: p.barcode || '',
+        // Trust only the record's own verification status, never a pending or missing barcode.
+        verified: p.barcodeStatus === 'verified' && Boolean(p.barcode),
+        // No invented evidence link: only the product's own source when one is recorded.
+        sourceUrl: p.barcodeSourceUrl || '',
+      });
+    }
   });
 
   m.brands = Array.from(brandMap.values());
@@ -71,8 +75,9 @@ function seedToMedicine(s: any, extraProducts: typeof EGYPTIAN_COMMERCIAL_PRODUC
     .filter((b) => b.verified && b.barcode?.trim())
     .map((b) => b.barcode.trim());
   m.sources = s.sources || [];
-  m.lastReviewed = '2026-10-14';
-  m.reviewedBy = 'هيئة التمريض السريري / Clinical Review';
+  // Do not invent a review date or reviewer for seed records; populate only after documented review.
+  m.lastReviewed = '';
+  m.reviewedBy = '';
   m.notes = s.notes || '';
   return m;
 }
@@ -100,14 +105,17 @@ function rebuildFastIndexMaps(): void {
       if (bc) localByBarcodeMap.set(bc.toLowerCase(), m);
     }
     for (const b of m.brands) {
-      if (b.barcode) localByBarcodeMap.set(b.barcode.toLowerCase(), m);
+      // Only a barcode with product-specific evidence is trusted by the fast index.
+      if (b.verified === true && b.barcode) localByBarcodeMap.set(b.barcode.toLowerCase(), m);
     }
   }
   for (const p of EGYPTIAN_COMMERCIAL_PRODUCTS) {
     const parent = localByIdMap.get(p.activeIngredientId.toLowerCase());
     if (parent) {
       localByProductIdMap.set(p.productId.toLowerCase(), parent);
-      if (p.barcode) localByBarcodeMap.set(p.barcode.toLowerCase(), parent);
+      if (p.barcode && p.barcodeStatus === 'verified') {
+        localByBarcodeMap.set(p.barcode.toLowerCase(), parent);
+      }
     }
   }
 }
@@ -170,11 +178,19 @@ if (typeof window !== 'undefined') {
 function normalize(id: string, d: any): Medicine {
   const m = emptyMedicine(id);
   for (const f of TEXT_FIELDS) m[f] = { ar: d?.[f]?.ar ?? '', en: d?.[f]?.en ?? '' };
-  m.status = d?.status ?? 'approved';
+  // Missing review status is not evidence of approval; keep legacy records out of the approved state.
+  m.status = d?.status ?? 'pending_review';
   m.brands = Array.isArray(d?.brands) ? d.brands : [];
-  m.barcodes = Array.isArray(d?.barcodes) ? d.barcodes : [];
+  // A barcode is searchable only when its brand record explicitly marks it verified.
+  const verifiedBrandBarcodes = m.brands
+    .filter((b) => b?.verified === true && typeof b.barcode === 'string' && b.barcode.trim())
+    .map((b) => b.barcode.trim());
+  const storedBarcodes = Array.isArray(d?.barcodes) ? d.barcodes : [];
+  m.barcodes = Array.from(new Set(storedBarcodes.filter((code: unknown) =>
+    typeof code === 'string' && verifiedBrandBarcodes.includes(code.trim())
+  )));
   m.sources = Array.isArray(d?.sources) ? d.sources : [];
-  m.lastReviewed = d?.lastReviewed ?? '2026-10-14';
+  m.lastReviewed = typeof d?.lastReviewed === 'string' ? d.lastReviewed : '';
   m.reviewedBy = d?.reviewedBy ?? '';
   m.notes = d?.notes ?? '';
   return m;
@@ -197,27 +213,24 @@ function smartMerge(remote: Medicine, local?: Medicine): Medicine {
     const key = b.barcode ? b.barcode.trim() : b.name;
     brandMap.set(key, b);
   });
-
-  const mergedBrands =
-    remote.brands && remote.brands.length > 0 ? Array.from(brandMap.values()) : local.brands;
-
-  const mergedBarcodes = Array.from(
-    new Set([
-      ...(remote.barcodes || []),
-      ...(local.barcodes || []),
-      ...mergedBrands.map((b) => b.barcode?.trim()).filter(Boolean),
-    ])
-  );
+  const mergedBrands = Array.from(brandMap.values());
+  // Never promote an unverified remote brand/barcode by merging it with local data.
+  const mergedBarcodes = Array.from(new Set(
+    mergedBrands
+      .filter((b) => b.verified === true && typeof b.barcode === 'string' && b.barcode.trim())
+      .map((b) => b.barcode.trim())
+  ));
 
   const merged: Medicine = {
     ...local,
     ...remote,
-    status: remote.status || 'approved',
+    // Preserve the actual review state; merging must never promote a draft to approved.
+    status: remote.status || local.status,
     brands: mergedBrands.length > 0 ? mergedBrands : local.brands,
     barcodes: mergedBarcodes.length > 0 ? mergedBarcodes : local.barcodes,
-    sources: remote.sources && remote.sources.length > 0 ? remote.sources : local.sources,
-    lastReviewed: remote.lastReviewed || local.lastReviewed || '2026-10-14',
-    reviewedBy: remote.reviewedBy || local.reviewedBy || 'هيئة التمريض السريري / Clinical Review',
+    sources: local.sources && local.sources.length > 0 ? local.sources : remote.sources,
+    lastReviewed: remote.lastReviewed || local.lastReviewed || '',
+    reviewedBy: remote.reviewedBy || local.reviewedBy || '',
   };
 
   for (const f of TEXT_FIELDS) {

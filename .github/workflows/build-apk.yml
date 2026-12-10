@@ -970,7 +970,19 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+          # Maven Central rate-limits the shared runner IP with HTTP 429 often enough
+          # that a single attempt fails at random; retry before giving up.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease -x lintVitalRelease --no-daemon; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Gradle build failed after 3 attempts"
+              exit 1
+            fi
+            echo "Gradle attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
           cp app/build/outputs/apk/release/app-release.apk ../Antibiotic-Awareness.apk
           keytool -printcert -jarfile ../Antibiotic-Awareness.apk | grep -E "SHA1:|SHA256:|Owner:" || echo "Could not read the APK signing certificate with keytool (no v1 signature)."
 
