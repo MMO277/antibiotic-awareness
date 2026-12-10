@@ -363,3 +363,17 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
   font-weight: 700;
   vertical-align: -0.1em;
 }
+
+/* on a phone the one action shrinks to a circle so it covers as little of the
+   page as possible; the accessible name keeps it labelled for screen readers */
+@media (max-width: 640px) {
+  .fab-single {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+  .fab-single-label { display: none; }
+  .fab-menu { min-width: 210px; }
+}

@@ -645,7 +645,7 @@ export default function ChatWidget() {
             aria-label={isAr ? 'إجراءات سريعة' : 'Quick actions'}
           >
             <Icon from={fabOpen ? '✕' : '⚡'} size={20} />
-            <span>{isAr ? 'إجراءات سريعة' : 'Quick actions'}</span>
+            <span className="fab-single-label">{isAr ? 'إجراءات سريعة' : 'Quick actions'}</span>
           </button>
         </div>
       )}
