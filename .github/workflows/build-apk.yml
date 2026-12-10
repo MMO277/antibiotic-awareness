@@ -905,7 +905,19 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Maven Central rate-limits the shared runner IP with HTTP 429 often enough
+          # that a single attempt fails at random; retry before giving up.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Gradle build failed after 3 attempts"
+              exit 1
+            fi
+            echo "Gradle attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
           cp app/build/outputs/apk/debug/app-debug.apk ../Antibiotic-Awareness.apk
 
       - name: Upload Android APK Artifact
