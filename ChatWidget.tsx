@@ -654,7 +654,7 @@ export default function ChatWidget() {
         <div className="chat-popup sos-popup" role="dialog" aria-modal="true">
           <div className="popup-head sos-head">
             <div className="popup-title">
-              <span className="head-avatar">🚨</span>
+              <span className="head-avatar"><Icon from="🚨" size={22} /></span>
               <div>
                 <b>{isAr ? 'طوارئ الحساسية الدوائية والإسعاف' : 'Drug Allergy & Emergency SOS'}</b>
                 <div className="online-status">
@@ -668,14 +668,14 @@ export default function ChatWidget() {
               onClick={() => setSosOpen(false)}
               aria-label="Close SOS"
             >
-              ✕
+              <Icon from="✕" size={18} />
             </button>
           </div>
 
           <div className="popup-body stack" style={{ padding: '16px' }}>
             <div className="alert urgent" style={{ margin: 0 }}>
               <strong>
-                ⚠️ {isAr ? 'أعراض الصدمة التحسسية الطارئة (Anaphylaxis):' : 'Emergency Anaphylaxis Signs:'}
+                <Icon from="⚠️" size={16} /> {isAr ? 'أعراض الصدمة التحسسية الطارئة (Anaphylaxis):' : 'Emergency Anaphylaxis Signs:'}
               </strong>
               <ul style={{ margin: '6px 0 0', paddingInlineStart: '18px', fontSize: '0.9rem' }}>
                 <li>
@@ -745,7 +745,7 @@ export default function ChatWidget() {
                 }}
               >
                 <option value="AUTO">
-                  📍{' '}
+                  <Icon from="📍" size={16} />{' '}
                   {tr(
                     lang,
                     'تحديد تلقائي للموقع',
@@ -774,7 +774,7 @@ export default function ChatWidget() {
                 padding: '12px',
               }}
             >
-              📞{' '}
+              <Icon from="📞" size={16} />{' '}
               {tr(
                 lang,
                 `كلم الإسعاف فوراً — ${countryName} (${emergency.number})`,
@@ -790,7 +790,7 @@ export default function ChatWidget() {
               onClick={() => setSosOpen(false)}
               style={{ textAlign: 'center' }}
             >
-              📋{' '}
+              <Icon from="📋" size={16} />{' '}
               {isAr
                 ? 'افتح دليل الآثار الجانبية وخطوات الإسعاف الكاملة'
                 : 'Open Full Side Effects & First-Aid Guide'}
@@ -803,7 +803,7 @@ export default function ChatWidget() {
         <div className="chat-popup" role="dialog" aria-modal="true">
           <div className="popup-head">
             <div className="popup-title">
-              <span className="head-avatar">🤖</span>
+              <span className="head-avatar"><Icon from="🤖" size={22} /></span>
               <div>
                 <b>{isAr ? 'مساعدك الصحي الشخصي (بالمصري)' : 'AI Personal Health Assistant'}</b>
                 <div className="online-status">
@@ -823,7 +823,7 @@ export default function ChatWidget() {
                 title={isAr ? 'ملفي الصحي' : 'My Health Profile'}
                 onClick={() => setIsOpen(false)}
               >
-                👤
+                <Icon from="👤" size={18} />
               </Link>
               <Link
                 to="/assistant"
@@ -845,7 +845,7 @@ export default function ChatWidget() {
                 }}
                 aria-label="Close chat"
               >
-                ✕
+                <Icon from="✕" size={18} />
               </button>
             </div>
           </div>
@@ -915,7 +915,7 @@ export default function ChatWidget() {
                           className="chip"
                           onClick={() => speakText(plainText, lang)}
                         >
-                          🔊
+                          <Icon from="🔊" size={16} />
                         </button>
                       )}
                     </div>
@@ -939,7 +939,7 @@ export default function ChatWidget() {
                           <span key={l.to + k}>
                             {k > 0 && ' · '}
                             <Link to={l.to} onClick={() => setIsOpen(false)}>
-                              💊 {pick(l.label, lang)}
+                              <Icon from="💊" size={14} /> {pick(l.label, lang)}
                             </Link>
                           </span>
                         ))}
@@ -974,7 +974,7 @@ export default function ChatWidget() {
                       className="chip"
                       onClick={() => speakText(plainText, lang)}
                     >
-                      🔊
+                      <Icon from="🔊" size={16} />
                     </button>
                   </div>
                 </div>
@@ -984,7 +984,7 @@ export default function ChatWidget() {
             {uploadProgress !== null && (
               <div className="msg bot loading-msg">
                 <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                  🔍{' '}
+                  <Icon from="🔍" size={16} />{' '}
                   {isAr
                     ? `بقرألك الصورة وبجهز البيانات (${uploadProgress}%)...`
                     : `Analyzing medical document (${uploadProgress}%)...`}
@@ -1071,7 +1071,7 @@ export default function ChatWidget() {
               disabled={loading}
               style={{ padding: '6px 10px' }}
             >
-              📎
+              <Icon from="📎" size={16} />
             </button>
             <button
               type="button"
@@ -1084,7 +1084,7 @@ export default function ChatWidget() {
                 color: listening ? '#dc2626' : undefined,
               }}
             >
-              {listening ? '⏹️' : '🎤'}
+              {listening ? <Icon from="⏹️" size={16} /> : <Icon from="🎤" size={16} />}
             </button>
             <input
               value={q}

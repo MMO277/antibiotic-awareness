@@ -315,19 +315,19 @@ export default function MedicinePage() {
           </h3>
           <div className="clinical-spectrum-grid">
             <div className="spectrum-box gram-pos">
-              <b><Icon from="🟣" size={18} /> Gram-Positive (موجبات الجرام)</b>
+              <b><Icon from="dot" size={10} style={{ color: '#7C3AED' }} /> Gram-Positive (موجبات الجرام)</b>
               <p className="small">{pick(clinicalPro.spectrum.gramPositive, lang)}</p>
             </div>
             <div className="spectrum-box gram-neg">
-              <b><Icon from="🔴" size={18} /> Gram-Negative (سالبات الجرام)</b>
+              <b><Icon from="dot" size={10} style={{ color: '#DC2626' }} /> Gram-Negative (سالبات الجرام)</b>
               <p className="small">{pick(clinicalPro.spectrum.gramNegative, lang)}</p>
             </div>
             <div className="spectrum-box anaerobes">
-              <b><Icon from="🟢" size={18} /> Anaerobes (البكتيريا اللاهوائية)</b>
+              <b><Icon from="dot" size={10} style={{ color: '#059669' }} /> Anaerobes (البكتيريا اللاهوائية)</b>
               <p className="small">{pick(clinicalPro.spectrum.anaerobes, lang)}</p>
             </div>
             <div className="spectrum-box atypicals">
-              <b><Icon from="🔵" size={18} /> Atypicals (البكتيريا غير النمطية)</b>
+              <b><Icon from="dot" size={10} style={{ color: '#2563EB' }} /> Atypicals (البكتيريا غير النمطية)</b>
               <p className="small">{pick(clinicalPro.spectrum.atypicals, lang)}</p>
             </div>
           </div>
@@ -400,21 +400,21 @@ export default function MedicinePage() {
 
           <div className="patient-summary-grid">
             <div className="patient-summary-item">
-              <span className="patient-summary-icon" aria-hidden="true">🍽️</span>
+              <span className="patient-summary-icon" aria-hidden="true"><Icon from="🍽️" size={20} /></span>
               <div>
                 <b>{tr(lang, 'قبل الأكل أم بعده؟', 'With or Without Food?', 'Avec ou sans nourriture ?', '¿Con o sin alimentos?')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.foodRule, lang)}</p>
               </div>
             </div>
             <div className="patient-summary-item">
-              <span className="patient-summary-icon" aria-hidden="true">⏰</span>
+              <span className="patient-summary-icon" aria-hidden="true"><Icon from="⏰" size={20} /></span>
               <div>
                 <b>{tr(lang, 'ماذا لو نسيت جرعة؟', 'Missed a Dose?', 'Dose oubliée ?', '¿Olvidó una dosis?')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.missedDoseRule, lang)}</p>
               </div>
             </div>
             <div className="patient-summary-item warning">
-              <span className="patient-summary-icon" aria-hidden="true">⚠️</span>
+              <span className="patient-summary-icon" aria-hidden="true"><Icon from="⚠️" size={20} /></span>
               <div>
                 <b>{tr(lang, 'تنبيه أمان مهم', 'Key Safety Warning', 'Alerte de sécurité', 'Alerta de seguridad')}</b>
                 <p className="small">{pick(clinicalPro.patientSimpleSummary.keyWarning, lang)}</p>
@@ -500,7 +500,7 @@ export default function MedicinePage() {
 
           {safetyAssessment.completeness.missingProfileFields.length > 0 && (
             <p className="small muted" style={{ margin: '8px 0 0' }}>
-              ℹ️{' '}
+              <Icon from="ℹ️" size={16} />{' '}
               {isAr
                 ? 'ملاحظة اكتمال البيانات: يمكنك إضافة العمر وسجل الحساسية والأدوية الحالية في «ملف صحتي» لتخصيص فحص الأمان بدقة أكبر.'
                 : 'Data Completeness Note: Add your age, allergies, and active medications in "My Health Profile" for full personalized screening.'}

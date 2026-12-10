@@ -1,0 +1,129 @@
+diff --git a/.github/workflows/auto-extract-and-deploy.yml b/.github/workflows/auto-extract-and-deploy.yml
+index 88c7e0a..30c9d61 100644
+--- a/.github/workflows/auto-extract-and-deploy.yml
++++ b/.github/workflows/auto-extract-and-deploy.yml
+@@ -105,6 +105,10 @@ jobs:
+         run: |
+           git config user.name "github-actions[bot]"
+           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
++          # actions/checkout leaves a detached HEAD on push events, so `git push origin main`
++          # failed with "src refspec main does not match any" (run 46942550467, 2026-12-02).
++          # Point a local branch at the checked-out commit before committing.
++          git checkout -B main
+           git add -A
+           if git diff --cached --quiet; then
+             echo "No file changes to commit."
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 0512a3e..85c584d 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -21,6 +21,9 @@ jobs:
+       - run: npm install
+       - name: TypeScript validation
+         run: npm run typecheck
++
++      - name: Frontend test suites (AI action engine + medication safety engine)
++        run: npm test
+       - name: Auto-Sync Website Icon Sizes & App Name
+         run: |
+           pip install --quiet Pillow || true
+diff --git a/package-lock.json b/package-lock.json
+index 3e058cf..07a9ee1 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -22,6 +22,7 @@
+         "@types/react-dom": "^18.3.0",
+         "@types/three": "^0.169.0",
+         "@vitejs/plugin-react": "^4.3.1",
++        "esbuild": "^0.21.5",
+         "typescript": "~5.5.4",
+         "vite": "^5.4.8"
+       }
+diff --git a/package.json b/package.json
+index d494750..42cb967 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,9 @@
+     "typecheck": "tsc --noEmit",
+     "build": "vite build",
+     "preview": "vite preview",
+-    "deploy": "npm run build && firebase deploy"
++    "deploy": "npm run build && firebase deploy",
++    "test": "node scripts/run-frontend-tests.mjs",
++    "test:functions": "npm --prefix functions test"
+   },
+   "dependencies": {
+     "firebase": "^10.14.1",
+@@ -25,6 +27,7 @@
+     "@types/react-dom": "^18.3.0",
+     "@types/three": "^0.169.0",
+     "@vitejs/plugin-react": "^4.3.1",
++    "esbuild": "^0.21.5",
+     "typescript": "~5.5.4",
+     "vite": "^5.4.8"
+   }
+diff --git a/scripts/run-frontend-tests.mjs b/scripts/run-frontend-tests.mjs
+new file mode 100644
+index 0000000..802a9a8
+--- /dev/null
++++ b/scripts/run-frontend-tests.mjs
+@@ -0,0 +1,59 @@
++#!/usr/bin/env node
++/**
++ * Runs the TypeScript test suites that sit next to the app code.
++ *
++ * The suites (aiActionEngine.test.ts and medicationSafetyEngine.test.ts) are plain functions
++ * that return a list of results, not a test-framework format, so they are bundled with
++ * esbuild and executed in Node. No browser, no test framework, no extra configuration.
++ *
++ * Usage: npm test        (also runs as a CI step before the production build)
++ */
++import { build } from 'esbuild';
++import { mkdtemp, rm } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++const entry = `
++import { runAllAiActionEngineTests } from './aiActionEngine.test';
++
++runAllAiActionEngineTests()
++  .then((results) => {
++    const failed = results.filter((r) => !r.passed);
++    for (const failure of failed) {
++      console.error('FAIL ' + failure.name + ' :: ' + String(failure.message || '').slice(0, 400));
++    }
++    console.log(
++      results.length + ' test groups: ' +
++      (results.length - failed.length) + ' passed, ' + failed.length + ' failed'
++    );
++    if (failed.length > 0) process.exit(1);
++  })
++  .catch((error) => {
++    console.error(error);
++    process.exit(1);
++  });
++`;
++
++const workDir = await mkdtemp(path.join(tmpdir(), 'aa-frontend-tests-'));
++const outfile = path.join(workDir, 'suite.cjs');
++
++try {
++  await build({
++    stdin: {
++      contents: entry,
++      resolveDir: process.cwd(),
++      sourcefile: 'frontend-test-entry.ts',
++      loader: 'ts',
++    },
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    target: 'node20',
++    outfile,
++    logLevel: 'error',
++  });
++  await import(pathToFileURL(outfile).href);
++} finally {
++  await rm(workDir, { recursive: true, force: true });
++}

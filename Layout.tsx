@@ -877,6 +877,24 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="header-actions">
+            {/* Emergency number: a labelled row in the header, not a pill floating over content */}
+            <a
+              href={`tel:${emergency.number}`}
+              className="header-emergency"
+              title={tr(
+                lang,
+                `طوارئ الإسعاف (${countryName}): ${emergency.number}`,
+                `Emergency services (${countryName}): ${emergency.number}`,
+                `Urgences (${countryName}) : ${emergency.number}`,
+                `Emergencias (${countryName}): ${emergency.number}`
+              )}
+            >
+              <Icon from="🚨" size={18} />
+              <span className="header-emergency-label">
+                {tr(lang, 'طوارئ', 'Emergency', 'Urgences', 'Emergencias')}
+              </span>
+              <span className="header-emergency-num">{emergency.number}</span>
+            </a>
             {/* User Account / Auth controls */}
             {!user ? (
               <div className="header-auth-group">
@@ -1188,7 +1206,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 onClick={() => closeDrawer(false)}
                 className={({ isActive }) => `drawer-item ${isActive ? 'active' : ''}`}
               >
-                <span className="item-icon" aria-hidden="true">🏠</span>
+                <span className="item-icon" aria-hidden="true"><Icon from="🏠" size={20} /></span>
                 <span className="item-title">{t('navHome')}</span>
                 <span className="item-arrow" aria-hidden="true">{pageDir === 'rtl' ? '←' : '→'}</span>
               </NavLink>
@@ -1200,7 +1218,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 className={({ isActive }) => `drawer-item ${isActive ? 'active' : ''}`}
                 style={{ border: '1px solid rgba(20, 184, 166, 0.4)', background: 'rgba(20, 184, 166, 0.12)' }}
               >
-                <span className="item-icon" aria-hidden="true">📚</span>
+                <span className="item-icon" aria-hidden="true"><Icon from="📚" size={20} /></span>
                 <span className="item-title">
                   {tr(lang, 'موسوعة المصادر والمراجع العلمية للموقع', 'Complete Website Scientific References', 'Sources & Références Scientifiques', 'Fuentes y Referencias Científicas')}
                 </span>
@@ -1279,7 +1297,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   triggerOnboardingTourManually();
                 }}
               >
-                <span className="item-icon" aria-hidden="true">🧭</span>
+                <span className="item-icon" aria-hidden="true"><Icon from="🧭" size={20} /></span>
                 <span className="item-title">
                   {tr(lang, 'جولة تعريفية سريعة بالتطبيق', 'Quick App Walkthrough Tour')}
                 </span>
@@ -1293,7 +1311,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   triggerUpdateCheckerManually();
                 }}
               >
-                <span className="item-icon" aria-hidden="true">🔄</span>
+                <span className="item-icon" aria-hidden="true"><Icon from="🔄" size={20} /></span>
                 <span className="item-title">
                   {tr(lang, 'فحص وتثبيت تحديثات التطبيق', 'Check for In-App Updates')}
                 </span>
@@ -1304,7 +1322,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 onClick={() => closeDrawer(false)}
                 className={({ isActive }) => `drawer-item admin ${isActive ? 'active' : ''}`}
               >
-                <span className="item-icon" aria-hidden="true">⚙️</span>
+                <span className="item-icon" aria-hidden="true"><Icon from="⚙️" size={20} /></span>
                 <span className="item-title">{t('navAdmin')}</span>
                 <span className="item-arrow" aria-hidden="true">{pageDir === 'rtl' ? '←' : '→'}</span>
               </NavLink>
@@ -1320,7 +1338,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       handleExitGuestMode();
                     }}
                   >
-                    <span className="item-icon" aria-hidden="true">👤</span>
+                    <span className="item-icon" aria-hidden="true"><Icon from="👤" size={20} /></span>
                     <span className="item-title">
                       {tr(lang, 'تسجيل الدخول (الخروج من وضع الزائر)', 'Sign In (Exit Guest Mode)', 'Connexion (Quitter le mode invité)', 'Iniciar sesión (Salir de invitado)')}
                     </span>
@@ -1340,7 +1358,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       setShowLogoutModal(true);
                     }}
                   >
-                    <span className="item-icon" aria-hidden="true">🚪</span>
+                    <span className="item-icon" aria-hidden="true"><Icon from="🚪" size={20} /></span>
                     <span className="item-title">{tr(lang, 'تسجيل الخروج', 'Logout', 'Déconnexion', 'Cerrar sesión')}</span>
                     <span className="item-arrow" aria-hidden="true">{pageDir === 'rtl' ? '←' : '→'}</span>
                   </button>
@@ -1598,7 +1616,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           end
           className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
         >
-          <span className="mb-nav-icon" aria-hidden="true">🏠</span>
+          <span className="mb-nav-icon" aria-hidden="true"><Icon from="🏠" size={18} /></span>
           <span>{tr(lang, 'الرئيسية', 'Home')}</span>
         </NavLink>
 
@@ -1608,7 +1626,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             `mb-nav-item${isActive || pathname.startsWith('/medicine/') ? ' active' : ''}`
           }
         >
-          <span className="mb-nav-icon" aria-hidden="true">💊</span>
+          <span className="mb-nav-icon" aria-hidden="true"><Icon from="💊" size={18} /></span>
           <span>{tr(lang, 'الأدوية', 'Drugs')}</span>
         </NavLink>
 
@@ -1625,7 +1643,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           to="/tracker"
           className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
         >
-          <span className="mb-nav-icon" aria-hidden="true">🔔</span>
+          <span className="mb-nav-icon" aria-hidden="true"><Icon from="🔔" size={18} /></span>
           <span>{tr(lang, 'منبه الجرعات', 'Alarms')}</span>
         </NavLink>
 
@@ -1633,7 +1651,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           to="/health-profile"
           className={({ isActive }) => `mb-nav-item${isActive ? ' active' : ''}`}
         >
-          <span className="mb-nav-icon" aria-hidden="true">👤</span>
+          <span className="mb-nav-icon" aria-hidden="true"><Icon from="👤" size={18} /></span>
           <span>{tr(lang, 'ملفي الصحي', 'Profile')}</span>
         </NavLink>
       </nav>

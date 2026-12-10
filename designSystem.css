@@ -323,3 +323,43 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
 }
 .pro-metric-item strong { color: var(--navy) !important; }
 .pro-metric-item span { color: var(--muted) !important; }
+
+/* emergency: a labelled row in the header */
+.header-emergency {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--danger-line, #F3C9CC);
+  background: var(--danger-tint, #FDF2F3);
+  color: var(--danger, #B4232C) !important;
+  font-weight: 650;
+  font-size: 13px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-emergency:hover { background: var(--danger-tint-2, #FBE6E8); }
+.header-emergency-num { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+@media (max-width: 640px) {
+  .header-emergency { padding: 6px 9px; font-size: 12px; gap: 5px; }
+  .header-emergency-label { display: none; }
+}
+
+/* numbered section markers, in place of the old keycap emoji */
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: -0.1em;
+}

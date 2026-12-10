@@ -953,7 +953,7 @@ export default function Home() {
                     className={`bento-persona-pill${active ? ' active' : ''}`}
                     onClick={() => handleChoosePersona(tab.id)}
                   >
-                    <span aria-hidden="true">{tab.icon}</span>
+                    <span aria-hidden="true"><Icon from={tab.icon} size={16} /></span>
                     <span>{isAr ? tab.ar : tab.en}</span>
                   </button>
                 );
@@ -984,7 +984,7 @@ export default function Home() {
                 <div>
                   <div className="bento-card-head">
                     <span className="bento-icon-box" style={{ background: `${tool.color}15`, color: tool.color }}>
-                      {tool.icon}
+                      <Icon from={tool.icon} size={20} />
                     </span>
                     <span
                       className="bento-badge"

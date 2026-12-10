@@ -813,7 +813,7 @@ export default function Medicines() {
                   {isAr ? selectedProduct.tradeNameEn : selectedProduct.tradeNameAr} — {selectedProduct.scientificComposition}
                 </p>
               </div>
-              <button className="btn ghost" onClick={() => setSelectedProduct(null)}>✕</button>
+              <button className="btn ghost" onClick={() => setSelectedProduct(null)} aria-label="Close"><Icon from="✕" size={18} /></button>
             </div>
 
             {/* Package, Price & Barcode Verification Box */}
@@ -897,7 +897,7 @@ export default function Medicines() {
               {/* Tier 1: Exact Equivalents */}
               <div className="card" style={{ borderLeft: '4px solid #16a34a' }}>
                 <h4 style={{ margin: '0 0 8px', color: '#15803d' }}>
-                  1️⃣ {isAr
+                  <span className="step-num">1</span> {isAr
                     ? `المثائل المتطابقة تماماً (نفس المادة الفعالة والتركيز والشكل الصيدلاني) (${selectedAlternatives.exactEquivalents.length})`
                     : `Exact Generic Equivalents (Same Ingredient, Strength & Dosage Form) (${selectedAlternatives.exactEquivalents.length})`}
                 </h4>
@@ -956,7 +956,7 @@ export default function Medicines() {
               {/* Tier 2: Same Ingredient, Different Strength or Form */}
               <div className="card" style={{ borderLeft: '4px solid #0284c7' }}>
                 <h4 style={{ margin: '0 0 8px', color: '#0369a1' }}>
-                  2️⃣ {isAr
+                  <span className="step-num">2</span> {isAr
                     ? `مستحضرات بنفس المادة الفعالة ولكن بتركيز أو شكل دوائي مختلف (${selectedAlternatives.sameIngredientDifferentFormOrStrength.length})`
                     : `Same Active Ingredient, Different Strength or Dosage Form (${selectedAlternatives.sameIngredientDifferentFormOrStrength.length})`}
                 </h4>
