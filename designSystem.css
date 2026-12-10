@@ -737,3 +737,189 @@ header.top .header-settings-btn:hover { background: rgba(255, 255, 255, 0.10) !i
 .dawaya-promo-link:hover { border-bottom-color: currentColor; }
 [data-theme="dark"] .dawaya-promo { background: #16252f; border-color: #223240; }
 [data-theme="dark"] .dawaya-promo-link { color: #5eead4; }
+
+/* --------------------------------------- header rebuilt on DAWAYA's pattern */
+/* One row: brand lockup with its name, then account / assistant / settings /
+   menu. The account is a single control with a menu, not a chip plus a logout
+   button. The ribbon below keeps the sections, drawn as icon-over-label like
+   DAWAYA's second row: no counts, no carets. */
+header.top .wrap.bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 54px !important;
+  padding-block: 7px !important;
+}
+header.top .brand-group { min-width: 0 !important; flex: 0 0 auto !important; width: auto !important; }
+header.top .brand {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  overflow: visible !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  border-right: 0 !important;
+  border-left: 0 !important;
+  padding-inline-end: 0 !important;
+}
+header.top .brand-logo-circle { width: 32px !important; height: 32px !important; flex: 0 0 32px !important; }
+header.top .brand-title-wrap {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+header.top .brand-title-wrap b {
+  display: inline-block !important;
+  width: auto !important;
+  max-width: calc(100vw - 262px) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: #F3F7FA !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+header.top .header-actions {
+  display: flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 3px !important;
+  flex-wrap: nowrap !important;
+  flex: 0 0 auto !important;
+}
+
+header.top .hdr-icon-btn,
+header.top .header-settings-btn,
+header.top .hamburger-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  color: #E8F1F7 !important;
+  box-shadow: none !important;
+  position: relative;
+  flex: 0 0 auto;
+}
+header.top .hamburger-btn { border-color: rgba(255, 255, 255, .28) !important; }
+header.top .hdr-icon-btn:hover,
+header.top .header-settings-btn:hover,
+header.top .hamburger-btn:hover,
+header.top .hdr-icon-btn.is-open { background: rgba(255, 255, 255, .12) !important; }
+header.top .hamburger-text { display: none !important; }
+header.top .hamburger-icon { display: inline-flex !important; }
+
+header.top .hdr-acct { position: relative; display: block !important; flex: 0 0 auto; }
+header.top .hdr-acct-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+header.top .hdr-acct-dot {
+  position: absolute;
+  inset-inline-end: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+header.top .hdr-acct-dot[data-on="1"] { background: #2ec4b6; box-shadow: 0 0 0 2px rgba(8, 35, 54, .9); }
+header.top .hdr-acct-menu {
+  display: block !important;
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  width: 236px;
+  max-width: 80vw;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(3, 18, 30, .28);
+  padding: 6px;
+  z-index: 95;
+  text-align: start;
+  flex-wrap: nowrap !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+header.top .hdr-acct-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+header.top .hdr-acct-head b { display: block; font-size: 13.5px; color: var(--ink); }
+header.top .hdr-acct-head span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+header.top .hdr-acct-item {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink) !important;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+header.top .hdr-acct-item:hover { background: var(--tint); }
+header.top .hdr-acct-logout { color: var(--danger) !important; }
+
+header.top .quick-ribbon {
+  display: flex !important;
+  gap: 2px !important;
+  justify-content: flex-start !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+header.top .quick-ribbon::-webkit-scrollbar { display: none; }
+header.top .quick-ribbon-link {
+  flex: 0 0 auto;
+  min-width: 60px;
+  max-width: 92px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 4px !important;
+  font-size: 11px !important;
+  line-height: 1.15;
+  border-bottom: 2px solid transparent !important;
+  white-space: nowrap;
+  overflow: hidden;
+}
+header.top .ribbon-group-count,
+header.top .ribbon-group-caret { display: none !important; }
+
+/* The section ribbon is off in the header: it duplicated the bottom bar and the
+   drawer, and at 390 it clipped its own labels. Sections stay in the drawer. */
+header.top .quick-ribbon-wrap { display: none !important; }
+
+/* At phone width the name wraps to two lines inside the lockup, the way
+   DAWAYA stacks its wordmark, instead of truncating mid-word. */
+@media (max-width: 640px) {
+  header.top .brand-title-wrap b {
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    font-size: 12.5px !important;
+    line-height: 1.12 !important;
+    max-width: calc(100vw - 246px) !important;
+  }
+}

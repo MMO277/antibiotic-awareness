@@ -222,6 +222,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [openRibbonCatId, setOpenRibbonCatId] = useState<string | null>(null);
   const [openDrawerGroups, setOpenDrawerGroups] = useState<Record<string, boolean>>({});
+  const [acctMenuOpen, setAcctMenuOpen] = useState(false);
   const authCtx = useAuth();
   const user = authCtx.user;
   const openAuthModal = authCtx.openAuthModal;
@@ -230,6 +231,26 @@ export default function Layout({ children }: { children: ReactNode }) {
   const drawerCloseBtnRef = useRef<HTMLButtonElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
   const ribbonWrapRef = useRef<HTMLDivElement>(null);
+  const acctMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!acctMenuOpen) return;
+    const onDown = (ev: MouseEvent) => {
+      if (acctMenuRef.current && !acctMenuRef.current.contains(ev.target as Node)) {
+        setAcctMenuOpen(false);
+      }
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setAcctMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [acctMenuOpen]);
+
   const closeTimerRef = useRef<number | null>(null);
 
   const currentLangMeta = SUPPORTED_LANGS.find((l) => l.code === lang) || SUPPORTED_LANGS[0];
@@ -877,107 +898,132 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="header-actions">
-            {/* User Account / Auth controls */}
-            {!user ? (
-              <div className="header-auth-group">
-                <span
-                  className="chip guest-indicator"
-                  title={tr(
-                    lang,
-                    'أنت تتصفح الموقع حالياً كزائر',
-                    'You are currently browsing as a guest',
-                    'Vous naviguez actuellement en tant qu’invité',
-                    'Actualmente navegas como invitado'
-                  )}
-                >
-                  <span aria-hidden="true"><Icon from="👀" size={20} /></span>
-                  <span>{tr(lang, 'وضع الزائر', 'Guest', 'Invité', 'Invitado')}</span>
-                </span>
-                <button
-                  type="button"
-                  className="btn small ghost header-signin-btn"
-                  onClick={handleExitGuestMode}
-                  title={tr(
-                    lang,
-                    'الخروج من وضع الزائر والعودة لشاشة الدخول',
-                    'Exit Guest Mode and return to sign in screen',
-                    'Quitter le mode invité et se connecter',
-                    'Salir del modo invitado e iniciar sesión'
-                  )}
-                >
-                  <span aria-hidden="true"><Icon from="👤" size={20} /></span>
-                  <span>{tr(lang, 'تسجيل الدخول', 'Sign In', 'Connexion', 'Acceder')}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="header-auth-group">
-                <Link
-                  to="/health-profile"
-                  className="chip header-user-chip"
-                  title={user.email || ''}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}
-                >
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt=""
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = 'none';
-                      }}
-                      style={{
-                        width: '22px',
-                        height: '22px',
-                        borderRadius: '50%',
-                        objectFit: 'cover',
-                        border: '1.5px solid #2dd4bf',
-                        flexShrink: 0,
-                      }}
-                    />
-                  ) : (
-                    <span aria-hidden="true"><Icon from="👤" size={20} /></span>
-                  )}
-                  <span className="header-username">{user.displayName || user.email?.split('@')[0]}</span>
-                </Link>
-              </div>
-            )}
-
-            {user && (
+            {/* Account: one control, one menu */}
+            <div className="hdr-acct" ref={acctMenuRef}>
               <button
                 type="button"
-                className="btn small ghost header-logout-btn"
-                onClick={() => setShowLogoutModal(true)}
-                title={tr(lang, 'تسجيل الخروج', 'Log out', 'Déconnexion', 'Cerrar sesión')}
-                aria-label={tr(lang, 'تسجيل الخروج', 'Log out', 'Déconnexion', 'Cerrar sesión')}
+                className={`hdr-icon-btn hdr-acct-btn${acctMenuOpen ? ' is-open' : ''}`}
+                onClick={() => setAcctMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={acctMenuOpen}
+                aria-label={tr(lang, 'حسابي والإعدادات', 'Account and settings', 'Compte et réglages', 'Cuenta y ajustes')}
+                title={user ? user.email || '' : tr(lang, 'حسابي والإعدادات', 'Account and settings', 'Compte et réglages', 'Cuenta y ajustes')}
               >
-                <span aria-hidden="true"><Icon from="🚪" size={20} /></span>
-                <span className="header-logout-text">{tr(lang, 'خروج', 'Logout', 'Sortir', 'Salir')}</span>
+                {user?.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt=""
+                    className="hdr-acct-avatar"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="8.2" r="3.4" />
+                    <path d="M4.9 20c.6-3.6 3.6-5.6 7.1-5.6s6.5 2 7.1 5.6" />
+                  </svg>
+                )}
+                <span className="hdr-acct-dot" data-on={user ? '1' : '0'} aria-hidden="true" />
               </button>
-            )}
+              {acctMenuOpen && (
+                <div className="hdr-acct-menu" role="menu">
+                  <div className="hdr-acct-head">
+                    <b>{user ? user.displayName || user.email?.split('@')[0] : tr(lang, 'زائر', 'Guest', 'Invité', 'Invitado')}</b>
+                    <span>{user ? user.email : tr(lang, 'مش مسجل دخول', 'Not signed in', 'Non connecté', 'Sin sesión')}</span>
+                  </div>
+                  {user ? (
+                    <>
+                      <Link
+                        role="menuitem"
+                        to="/health-profile"
+                        className="hdr-acct-item"
+                        onClick={() => setAcctMenuOpen(false)}
+                      >
+                        {tr(lang, 'ملفي الصحي', 'My health profile', 'Mon profil santé', 'Mi perfil de salud')}
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="hdr-acct-item"
+                        onClick={() => {
+                          setAcctMenuOpen(false);
+                          openDrawer();
+                        }}
+                      >
+                        {tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="hdr-acct-item"
+                      onClick={() => {
+                        setAcctMenuOpen(false);
+                        handleExitGuestMode();
+                      }}
+                    >
+                      {tr(lang, 'تسجيل الدخول', 'Sign in', 'Connexion', 'Acceder')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="hdr-acct-item"
+                    onClick={() => {
+                      toggle();
+                      setAcctMenuOpen(false);
+                    }}
+                  >
+                    {dark
+                      ? tr(lang, 'الوضع الفاتح', 'Light mode', 'Mode clair', 'Modo claro')
+                      : tr(lang, 'الوضع الداكن', 'Dark mode', 'Mode sombre', 'Modo oscuro')}
+                  </button>
+                  {user && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="hdr-acct-item hdr-acct-logout"
+                      onClick={() => {
+                        setAcctMenuOpen(false);
+                        setShowLogoutModal(true);
+                      }}
+                    >
+                      {tr(lang, 'تسجيل الخروج', 'Log out', 'Déconnexion', 'Cerrar sesión')}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
-            {/* Dark mode toggle */}
-            <button
-              type="button"
-              className="dark-toggle"
-              onClick={toggle}
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={
-                dark
-                  ? tr(lang, 'الوضع الفاتح', 'Light mode', 'Mode clair', 'Modo claro')
-                  : tr(lang, 'الوضع الداكن', 'Dark mode', 'Mode sombre', 'Modo oscuro')
-              }
+            {/* Assistant entry */}
+            <Link
+              to="/assistant"
+              className="hdr-icon-btn hdr-assist-btn"
+              aria-label={tr(lang, 'المساعد الصحي', 'Health assistant', 'Assistant santé', 'Asistente de salud')}
+              title={tr(lang, 'المساعد الصحي', 'Health assistant', 'Assistant santé', 'Asistente de salud')}
             >
-              {dark ? <Icon from="☀️" size={20} /> : <Icon from="🌙" size={20} />}
-            </button>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 12.2c0 3.6-3.6 6.4-8 6.4-.9 0-1.8-.1-2.6-.3L4.6 20l1.1-3.2C4.5 15.6 4 14 4 12.2 4 8.6 7.6 5.8 12 5.8s8 2.8 8 6.4Z" />
+                <circle cx="9.2" cy="12.1" r=".95" fill="currentColor" stroke="none" />
+                <circle cx="12" cy="12.1" r=".95" fill="currentColor" stroke="none" />
+                <circle cx="14.8" cy="12.1" r=".95" fill="currentColor" stroke="none" />
+              </svg>
+            </Link>
 
             {/* Settings: opens the same drawer as the menu button */}
             <button
               type="button"
-              className="header-settings-btn"
+              className="hdr-icon-btn header-settings-btn"
               onClick={openDrawer}
               aria-label={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
               title={tr(lang, 'الإعدادات', 'Settings', 'Réglages', 'Ajustes')}
             >
-              <Icon from="⚙️" size={20} />
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.1" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4.6a2 2 0 1 1 4 0A1.7 1.7 0 0 0 18.4 5.8l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 22 11.5a2 2 0 1 1 0 4Z" transform="translate(-1 1) scale(.92)" />
+              </svg>
             </button>
 
             {/* 4-Language Switcher Dropdown (keeps .lang class on direct child of .header-actions) */}
