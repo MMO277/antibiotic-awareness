@@ -176,7 +176,7 @@ export default function Medicines() {
   }
 
   return (
-    <main className="wrap stack">
+    <main className="wrap stack med-page">
       {/* Header & National Database KPIs */}
       <header className="med-head">
         <h1>
@@ -198,32 +198,32 @@ export default function Medicines() {
             marginTop: '14px',
           }}
         >
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid #0284c7' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0284c7' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--ds-brand, #0a6b7c)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--ds-brand, #0a6b7c)' }}>
               {auditReport.totalActiveIngredients}
             </div>
             <div className="small muted">
               {isAr ? 'مادة فعالة وموسوعة سريرية' : 'Active Ingredients'}
             </div>
           </div>
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--badge-teal)' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--badge-teal)' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--ds-brand, #0a6b7c)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--ds-brand, #0a6b7c)' }}>
               {auditReport.totalCommercialProducts}
             </div>
             <div className="small muted">
               {isAr ? 'مستحضر وعبوة تجارية بمصر' : 'Egyptian Market Packages'}
             </div>
           </div>
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid #16a34a' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#16a34a' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--ds-brand, #0a6b7c)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--ds-brand, #0a6b7c)' }}>
               {auditReport.verifiedBarcodesCount}
             </div>
             <div className="small muted">
               {isAr ? 'باركود خطي موثق (622)' : 'Verified EAN-13 Barcodes'}
             </div>
           </div>
-          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--badge-violet)' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--badge-violet)' }}>
+          <div className="card" style={{ padding: '12px', textAlign: 'center', borderTop: '3px solid var(--ds-brand, #0a6b7c)' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--ds-brand, #0a6b7c)' }}>
               {auditReport.totalManufacturers}
             </div>
             <div className="small muted">
@@ -278,25 +278,25 @@ export default function Medicines() {
           className={`btn ${activeTab === 'commercial_registry' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('commercial_registry')}
         >
-          <Icon from="📦" size={18} /> {isAr ? `السجل التجاري للعبوات والبدائل (${allCommercialProducts.length})` : `Commercial Packages Registry (${allCommercialProducts.length})`}
+          {isAr ? `السجل التجاري للعبوات والبدائل (${allCommercialProducts.length})` : `Commercial Packages Registry (${allCommercialProducts.length})`}
         </button>
         <button
           className={`btn ${activeTab === 'clinical_monographs' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('clinical_monographs')}
         >
-          <Icon from="📚" size={18} /> {isAr ? `الموسوعة السريرية للمواد الفعالة (${items?.length || 32})` : `Clinical Active Ingredients (${items?.length || 32})`}
+          {isAr ? `الموسوعة السريرية للمواد الفعالة (${items?.length || 32})` : `Clinical Active Ingredients (${items?.length || 32})`}
         </button>
         <button
           className={`btn ${activeTab === 'audit_importer' ? '' : 'ghost'}`}
           onClick={() => setActiveTab('audit_importer')}
         >
-          <Icon from="🛡" size={18} /> {isAr ? 'تقرير الجودة واستيراد البيانات' : 'Data Audit & CSV/JSON Importer'}
+          {isAr ? 'تقرير الجودة واستيراد البيانات' : 'Data Audit & CSV/JSON Importer'}
         </button>
-        <Link to="/cost-saver" className="btn ghost" style={{ borderColor: '#16a34a', color: '#15803d', fontWeight: 700 }}>
-          <Icon from="💰" size={18} /> {isAr ? 'حاسبة البديل الأرخص بنفس الكفاءة' : 'Generic Cost Saver'}
+        <Link to="/cost-saver" className="btn ghost">
+          {isAr ? 'حاسبة البديل الأرخص بنفس الكفاءة' : 'Generic Cost Saver'}
         </Link>
         <Link to='/compare' className='btn ghost'>
-          <Icon from="⚖" size={18} /> {isAr ? 'مقارنة دواءين جنباً إلى جنب' : 'Compare 2 Drugs'}
+          {isAr ? 'مقارنة دواءين جنباً إلى جنب' : 'Compare 2 Drugs'}
         </Link>
       </div>
 
@@ -325,7 +325,7 @@ export default function Medicines() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(148px, 1fr))',
               gap: '10px',
             }}
           >
@@ -669,12 +669,12 @@ export default function Medicines() {
                   })()}
                   {m.priceEgypt?.ar && (
                     <p className="small" style={{ color: '#15803d', fontWeight: 600, margin: '4px 0' }}>
-                      <Icon from="💰" size={18} /> {pick(m.priceEgypt, lang).split('\n')[0]}
+                      {pick(m.priceEgypt, lang).split('\n')[0]}
                     </p>
                   )}
                   {m.brands.length > 0 && (
                     <p className="small muted" style={{ marginTop: '6px' }}>
-                      <Icon from="📦" size={18} /> {m.brands.slice(0, 4).map((b) => b.name.split(' (')[0]).join(' · ')}
+                      {m.brands.slice(0, 4).map((b) => b.name.split(' (')[0]).join(' · ')}
                       {m.brands.length > 4 ? ` (+${m.brands.length - 4})` : ''}
                     </p>
                   )}
@@ -994,7 +994,7 @@ export default function Medicines() {
                 className="btn ghost"
                 onClick={() => setSelectedProduct(null)}
               >
-                <Icon from="🛡" size={18} /> {isAr ? 'فحص الحساسية الدوائية لهذا المستحضر' : 'Check Drug Allergy Safety'}
+                {isAr ? 'فحص الحساسية الدوائية لهذا المستحضر' : 'Check Drug Allergy Safety'}
               </Link>
             </div>
           </div>

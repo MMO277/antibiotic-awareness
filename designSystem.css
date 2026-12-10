@@ -1214,3 +1214,28 @@ header.top .hdr-acct-menu { z-index: 310 !important; }
 [data-theme="dark"] .asst-thread .msg span:not(.badge):not(.chip) {
   color: #e6edf5;
 }
+
+/* ── Medicine list: DAWAYA card rhythm at phone width ───────────────────── */
+.med-page .card {
+  border-radius: 16px;
+}
+.med-page select {
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  font-size: 0.84rem;
+  border: 1px solid var(--ds-line, #dbe6ec);
+  background: var(--ds-surface, #fff);
+  color: var(--ds-text, #0f172a);
+}
+.med-page label.small {
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+.med-page .grid {
+  gap: 10px;
+}
+[data-theme="dark"] .med-page select {
+  background: #141c26;
+  border-color: #243040;
+  color: #e6edf5;
+}
