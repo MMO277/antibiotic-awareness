@@ -156,3 +156,57 @@ html[lang="en"] body, html[lang="fr"] body, html[lang="es"] body, html[lang="de"
   .card { padding: var(--s3); }
   .btn { min-height: 42px; }
 }
+
+/* ------------------------------------------------------- home hero, editorial */
+/* Home.tsx injects its own <style> after this file, so these win by importance
+   rather than by order: a headline and a search field on the page surface, no
+   gradient, no rounded banner. */
+.modern-hero {
+  background: var(--white) !important;
+  color: var(--body) !important;
+  padding: var(--s12) 0 var(--s8) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.modern-hero-inner { text-align: start !important; max-width: 940px !important; }
+.modern-hero-kicker {
+  background: var(--brand-tint) !important;
+  border: 1px solid #cfe3e7 !important;
+  color: var(--teal-dark) !important;
+  border-radius: var(--r-xs) !important;
+  font-weight: 600 !important;
+}
+.modern-hero-title {
+  color: var(--navy) !important;
+  font-size: var(--t-display) !important;
+  font-weight: 700 !important;
+  line-height: var(--lh-ar-head) !important;
+  max-width: 28ch;
+}
+.modern-hero-sub { color: var(--body) !important; font-size: var(--t-body) !important; margin-inline: 0 !important; }
+.hero-live-search-wrap { margin-inline: 0 !important; max-width: 620px !important; }
+.hero-live-search-form {
+  border-radius: var(--r-sm) !important;
+  border: 1px solid var(--line-2) !important;
+  box-shadow: var(--e1) !important;
+}
+.hero-live-search-form:focus-within { border-color: var(--teal) !important; box-shadow: 0 0 0 3px var(--brand-tint) !important; }
+.hero-quick-tags { justify-content: flex-start !important; }
+.hero-quick-tag {
+  border-radius: var(--r-xs) !important;
+  background: var(--white) !important;
+  border: 1px solid var(--line-2) !important;
+  color: var(--body) !important;
+  font-weight: 500 !important;
+}
+.hero-quick-tag:hover { border-color: var(--teal) !important; color: var(--teal-dark) !important; background: var(--brand-tint) !important; }
+
+/* the decorative circles behind the old hero */
+.pro-hero::before { display: none !important; }
+.pro-hero { background: var(--white) !important; color: var(--body) !important; }
+
+@media (max-width: 640px) {
+  .modern-hero { padding: var(--s8) 0 var(--s6) !important; }
+  .modern-hero-title { max-width: none; }
+}
