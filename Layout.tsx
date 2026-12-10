@@ -14,6 +14,7 @@ const GlobalSpotlightModal = lazy(() =>
   import('./SmartPersonaAndSpotlight').then((m) => ({ default: m.GlobalSpotlightModal }))
 );
 const ChatWidget = lazy(() => import('./ChatWidget'));
+import InstallPrompt from './InstallPrompt';
 const LogoutModal = lazy(() => import('./LogoutModal'));
 
 let hasEverUsedSecondaryDomTranslation = false;
@@ -1363,6 +1364,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       )}
 
       {/* Page Content */}
+      <InstallPrompt />
       <SmartOfflineStatusBanner lang={lang} />
       <div ref={pageRef} className="page-enter">
         {children}

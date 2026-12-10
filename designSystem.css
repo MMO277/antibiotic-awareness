@@ -927,3 +927,54 @@ header.top .quick-ribbon-wrap { display: none !important; }
 /* The dropdown must paint above the page content, not behind it. */
 header.top { z-index: 300 !important; }
 header.top .hdr-acct-menu { z-index: 310 !important; }
+
+/* The install card sits in the page flow under the header: it can scroll away,
+   it can never cover the page, and it never comes back over content. */
+.install-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: calc(100% - 28px);
+  max-width: 1100px;
+  margin: 10px auto 0;
+  background: #0B3C5D;
+  color: #fff;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+.install-strip-text { margin: 0; flex: 1 1 180px; color: #E8F1F7; }
+.install-strip-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.install-strip-primary {
+  background: #2EC4B6;
+  color: #06232F;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-weight: 800;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.install-strip-ghost {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: .78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.install-strip-close {
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+[data-theme="dark"] .install-strip { background: #0d2133; border: 1px solid rgba(255, 255, 255, .1); }

@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
 import { LangProvider } from './i18n';
-import InstallPrompt from './InstallPrompt';
 import './styles.css';
 import './proDesignSystem.css';
 import './designSystem.css';
@@ -13,7 +12,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <LangProvider>
         <App />
-        <InstallPrompt />
       </LangProvider>
     </HashRouter>
   </React.StrictMode>,

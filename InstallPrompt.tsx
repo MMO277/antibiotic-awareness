@@ -61,51 +61,33 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div
-      role="dialog"
-      className="install-prompt"
-      aria-label={ar ? 'تثبيت وتحميل التطبيق' : 'Install & Download App'}
-      style={{
-        position: 'fixed', insetInline: 12, bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 9999,
-        background: '#0B3C5D', color: '#fff', borderRadius: 14, padding: '12px 14px',
-        boxShadow: '0 6px 24px rgba(0,0,0,.35)', display: 'flex', gap: 10, alignItems: 'center',
-        flexWrap: 'wrap', maxWidth: 540, marginInline: 'auto', fontSize: '.9rem', lineHeight: 1.5,
-      }}
-    >
-      <div style={{ flex: '1 1 200px' }}>
+    <div className="install-strip" role="region" aria-label={ar ? 'تحميل التطبيق' : 'Download the app'}>
+      <p className="install-strip-text">
         {ios
-          ? (ar ? 'على iPhone/iPad: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».' : 'On iPhone/iPad: tap Share, then “Add to Home Screen”.')
-          : (ar ? 'حمّل تطبيق الأندرويد الرسمي (APK) لتنبيهات الجرعات والوصول السريع:' : 'Download the official Android App (APK) for exact dose alarms & quick access:')}
-      </div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          ? (ar ? 'على iPhone/iPad: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».' : 'On iPhone/iPad: tap Share, then Add to Home Screen.')
+          : (ar ? 'حمّل تطبيق الأندرويد (APK) لتنبيهات الجرعات والوصول السريع.' : 'Get the Android app (APK) for dose reminders and quick access.')}
+      </p>
+      <div className="install-strip-actions">
         {!ios && (
           <a
+            className="install-strip-primary"
             href={APK_DIRECT_DOWNLOAD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              background: '#2EC4B6', color: '#0B3C5D', textDecoration: 'none',
-              borderRadius: 8, padding: '8px 12px', fontWeight: 800, fontSize: '.86rem', whiteSpace: 'nowrap',
-            }}
           >
-            {ar ? '📥 تحميل APK' : '📥 Download APK'}
+            {ar ? 'تحميل APK' : 'Download APK'}
           </a>
         )}
         {deferred && (
-          <button
-            onClick={install}
-            style={{
-              background: 'rgba(255,255,255,0.16)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, padding: '7px 11px', fontWeight: 700, fontSize: '.84rem', cursor: 'pointer', whiteSpace: 'nowrap',
-            }}
-          >
-            {ar ? 'تثبيت ويب' : 'Install Web'}
+          <button type="button" className="install-strip-ghost" onClick={install}>
+            {ar ? 'تثبيت ويب' : 'Install web'}
           </button>
         )}
         <button
+          type="button"
+          className="install-strip-close"
           onClick={dismiss}
           aria-label={ar ? 'إغلاق' : 'Close'}
-          style={{ background: 'transparent', color: '#fff', border: 0, fontSize: '1.15rem', cursor: 'pointer', paddingInline: 4 }}
         >
           ✕
         </button>
