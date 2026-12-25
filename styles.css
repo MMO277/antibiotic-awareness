@@ -2410,6 +2410,20 @@ body {
   background: linear-gradient(135deg, #dc2626, #991b1b) !important;
 }
 
+/* Click-outside layer for the SOS sheet: dims the page and closes the sheet on click. */
+.sos-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9099;
+  background: rgba(15, 23, 42, 0.38);
+  animation: sosFadeIn 0.18s ease-out;
+}
+
+@keyframes sosFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    UPDATE 30 — GREEN PRESCRIPTION PRINT STYLESHEET & ACCESSIBILITY
    ══════════════════════════════════════════════════════════════════════════ */

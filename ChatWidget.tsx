@@ -122,6 +122,26 @@ export default function ChatWidget() {
     window.addEventListener('aa:open-sos', openSos);
     return () => window.removeEventListener('aa:open-sos', openSos);
   }, []);
+
+  // SOS sheet: Escape closes it, the page behind stops scrolling while it is open,
+  // and a route change unmounts it instead of leaving it over the next page.
+  useEffect(() => {
+    if (!sosOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSosOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [sosOpen]);
+
+  useEffect(() => {
+    setSosOpen(false);
+  }, [location.pathname]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -625,7 +645,13 @@ export default function ChatWidget() {
   return (
     <aside className="chat-widget-root" aria-label="Smart Assistant & Emergency Widget">
       {sosOpen && (
-        <div className="chat-popup sos-popup" role="dialog" aria-modal="true">
+        <>
+          <div
+            className="sos-backdrop"
+            aria-hidden="true"
+            onClick={() => setSosOpen(false)}
+          />
+          <div className="chat-popup sos-popup" role="dialog" aria-modal="true">
           <div className="popup-head sos-head">
             <div className="popup-title">
               <span className="head-avatar"><Icon from="🚨" size={22} /></span>
@@ -718,16 +744,6 @@ export default function ChatWidget() {
                   cursor: 'pointer',
                 }}
               >
-                <option value="AUTO">
-                  <Icon from="📍" size={16} />{' '}
-                  {tr(
-                    lang,
-                    'تحديد تلقائي للموقع',
-                    'Auto-detect location',
-                    'Détection auto',
-                    'Detección automática'
-                  )}
-                </option>
                 {countriesList.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.flag} {pickCountryName(c, lang)} ({c.number})
@@ -770,7 +786,8 @@ export default function ChatWidget() {
                 : 'Open Full Side Effects & First-Aid Guide'}
             </Link>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       {isOpen && (

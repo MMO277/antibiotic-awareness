@@ -16,7 +16,11 @@ export interface EmergencyCountryInfo {
 }
 
 const STORAGE_OVERRIDE_KEY = 'aa_emergency_country_override';
-const SESSION_IP_KEY = 'aa_emergency_country_ip';
+
+// Egypt is the default emergency country. Nothing here guesses a country from the
+// visitor's IP, timezone or browser language: a wrong guess showed a US number
+// (911) to Egyptian visitors. Visitors abroad can still pick their country.
+export const DEFAULT_COUNTRY_CODE = 'EG';
 
 export const FEATURED_EMERGENCY_COUNTRIES: EmergencyCountryInfo[] = [
   // Arab Countries
@@ -119,132 +123,6 @@ const ISO_EMERGENCY_NUMBERS: Record<string, string> = {
   VE: '911', VN: '115', ZM: '999', ZW: '999',
 };
 
-// Fast synchronous IANA Timezone -> ISO Country Code map
-const TIMEZONE_TO_COUNTRY: Record<string, string> = {
-  'Africa/Cairo': 'EG',
-  'Asia/Riyadh': 'SA',
-  'Asia/Dubai': 'AE',
-  'Asia/Kuwait': 'KW',
-  'Asia/Qatar': 'QA',
-  'Asia/Bahrain': 'BH',
-  'Asia/Muscat': 'OM',
-  'Asia/Amman': 'JO',
-  'Asia/Baghdad': 'IQ',
-  'Asia/Beirut': 'LB',
-  'Asia/Gaza': 'PS',
-  'Asia/Hebron': 'PS',
-  'Asia/Damascus': 'SY',
-  'Asia/Aden': 'YE',
-  'Africa/Khartoum': 'SD',
-  'Africa/Juba': 'SS',
-  'Africa/Tripoli': 'LY',
-  'Africa/Tunis': 'TN',
-  'Africa/Algiers': 'DZ',
-  'Africa/Casablanca': 'MA',
-  'Africa/El_Aaiun': 'MA',
-  'Africa/Nouakchott': 'MR',
-  'Africa/Mogadishu': 'SO',
-  'Africa/Djibouti': 'DJ',
-  'Indian/Comoro': 'KM',
-  'Europe/London': 'GB',
-  'Europe/Dublin': 'IE',
-  'Europe/Paris': 'FR',
-  'Europe/Berlin': 'DE',
-  'Europe/Busingen': 'DE',
-  'Europe/Madrid': 'ES',
-  'Africa/Ceuta': 'ES',
-  'Atlantic/Canary': 'ES',
-  'Europe/Rome': 'IT',
-  'Europe/Amsterdam': 'NL',
-  'Europe/Brussels': 'BE',
-  'Europe/Zurich': 'CH',
-  'Europe/Vienna': 'AT',
-  'Europe/Stockholm': 'SE',
-  'Europe/Oslo': 'NO',
-  'Europe/Copenhagen': 'DK',
-  'Europe/Helsinki': 'FI',
-  'Europe/Warsaw': 'PL',
-  'Europe/Lisbon': 'PT',
-  'Atlantic/Madeira': 'PT',
-  'Atlantic/Azores': 'PT',
-  'Europe/Athens': 'GR',
-  'Europe/Istanbul': 'TR',
-  'Asia/Istanbul': 'TR',
-  'Europe/Moscow': 'RU',
-  'Europe/Kyiv': 'UA',
-  'Europe/Kiev': 'UA',
-  'Europe/Bucharest': 'RO',
-  'Europe/Budapest': 'HU',
-  'Europe/Prague': 'CZ',
-  'Europe/Sofia': 'BG',
-  'Europe/Belgrade': 'RS',
-  'Europe/Zagreb': 'HR',
-  'Europe/Ljubljana': 'SI',
-  'Europe/Bratislava': 'SK',
-  'Asia/Kolkata': 'IN',
-  'Asia/Calcutta': 'IN',
-  'Asia/Karachi': 'PK',
-  'Asia/Dhaka': 'BD',
-  'Asia/Jakarta': 'ID',
-  'Asia/Makassar': 'ID',
-  'Asia/Jayapura': 'ID',
-  'Asia/Kuala_Lumpur': 'MY',
-  'Asia/Kuching': 'MY',
-  'Asia/Singapore': 'SG',
-  'Asia/Bangkok': 'TH',
-  'Asia/Manila': 'PH',
-  'Asia/Ho_Chi_Minh': 'VN',
-  'Asia/Saigon': 'VN',
-  'Asia/Shanghai': 'CN',
-  'Asia/Urumqi': 'CN',
-  'Asia/Hong_Kong': 'HK',
-  'Asia/Taipei': 'TW',
-  'Asia/Tokyo': 'JP',
-  'Asia/Seoul': 'KR',
-  'Australia/Sydney': 'AU',
-  'Australia/Melbourne': 'AU',
-  'Australia/Brisbane': 'AU',
-  'Australia/Perth': 'AU',
-  'Australia/Adelaide': 'AU',
-  'Australia/Darwin': 'AU',
-  'Australia/Hobart': 'AU',
-  'Pacific/Auckland': 'NZ',
-  'Africa/Johannesburg': 'ZA',
-  'Africa/Lagos': 'NG',
-  'Africa/Nairobi': 'KE',
-  'Africa/Addis_Ababa': 'ET',
-  'Africa/Accra': 'GH',
-  'Africa/Dakar': 'SN',
-  'America/New_York': 'US',
-  'America/Chicago': 'US',
-  'America/Denver': 'US',
-  'America/Los_Angeles': 'US',
-  'America/Phoenix': 'US',
-  'America/Anchorage': 'US',
-  'Pacific/Honolulu': 'US',
-  'America/Detroit': 'US',
-  'America/Indiana/Indianapolis': 'US',
-  'America/Toronto': 'CA',
-  'America/Vancouver': 'CA',
-  'America/Montreal': 'CA',
-  'America/Edmonton': 'CA',
-  'America/Winnipeg': 'CA',
-  'America/Halifax': 'CA',
-  'America/St_Johns': 'CA',
-  'America/Mexico_City': 'MX',
-  'America/Cancun': 'MX',
-  'America/Monterrey': 'MX',
-  'America/Tijuana': 'MX',
-  'America/Sao_Paulo': 'BR',
-  'America/Fortaleza': 'BR',
-  'America/Manaus': 'BR',
-  'America/Buenos_Aires': 'AR',
-  'America/Argentina/Buenos_Aires': 'AR',
-  'America/Bogota': 'CO',
-  'America/Santiago': 'CL',
-  'America/Lima': 'PE',
-};
-
 function getFlagEmoji(countryCode: string): string {
   const clean = countryCode.trim().toUpperCase();
   if (clean.length !== 2 || !/^[A-Z]{2}$/.test(clean)) return '🌍';
@@ -293,90 +171,7 @@ export function resolveEmergencyCountryInfo(codeRaw: string | null | undefined):
   return FEATURED_BY_CODE.get('EG')!;
 }
 
-function detectSyncCountryCode(): string {
-  if (typeof window === 'undefined') return 'EG';
-
-  // 1) Check sessionStorage IP cache first
-  try {
-    const cachedIp = sessionStorage.getItem(SESSION_IP_KEY);
-    if (cachedIp && /^[A-Z]{2}$/i.test(cachedIp.trim())) {
-      return cachedIp.trim().toUpperCase();
-    }
-  } catch {
-    /* ignore */
-  }
-
-  // 2) Check IANA Timezone (instant, accurate, zero network wait)
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz && TIMEZONE_TO_COUNTRY[tz]) {
-      return TIMEZONE_TO_COUNTRY[tz];
-    }
-  } catch {
-    /* ignore */
-  }
-
-  // 3) Check navigator.languages / navigator.language region tag (e.g., ar-SA -> SA)
-  try {
-    const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
-    for (const l of langs) {
-      if (!l) continue;
-      const parts = l.replace('_', '-').split('-');
-      if (parts.length >= 2) {
-        const region = parts[parts.length - 1].toUpperCase();
-        if (/^[A-Z]{2}$/.test(region)) {
-          return region;
-        }
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-
-  return 'EG';
-}
-
-async function fetchCountryWithTimeout(url: string, extractor: (data: any) => string | null, timeoutMs = 3500): Promise<string | null> {
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
-  try {
-    const res = await fetch(url, {
-      signal: controller?.signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    const code = extractor(json);
-    if (code && /^[A-Z]{2}$/i.test(code.trim())) {
-      return code.trim().toUpperCase();
-    }
-  } catch {
-    /* ignore network / CORS / offline errors */
-  } finally {
-    if (timer !== null) window.clearTimeout(timer);
-  }
-  return null;
-}
-
-async function detectCountryViaIp(): Promise<string | null> {
-  // Endpoint 1: api.country.is (fast, lightweight, CORS-enabled)
-  const c1 = await fetchCountryWithTimeout('https://api.country.is/', (d) => d?.country || null);
-  if (c1) return c1;
-
-  // Endpoint 2: ipwho.is (free, no key, CORS-enabled)
-  const c2 = await fetchCountryWithTimeout('https://ipwho.is/', (d) => (d?.success !== false ? d?.country_code : null));
-  if (c2) return c2;
-
-  // Endpoint 3: ipapi.co/json
-  const c3 = await fetchCountryWithTimeout('https://ipapi.co/json/', (d) => d?.country_code || null);
-  if (c3) return c3;
-
-  return null;
-}
-
-let latestActiveEmergencyInfo: EmergencyCountryInfo = resolveEmergencyCountryInfo(
-  typeof window !== 'undefined' ? detectSyncCountryCode() : 'EG'
-);
+let latestActiveEmergencyInfo: EmergencyCountryInfo = resolveEmergencyCountryInfo(DEFAULT_COUNTRY_CODE);
 
 export function getCurrentEmergencyInfo(): EmergencyCountryInfo {
   return latestActiveEmergencyInfo;
@@ -413,16 +208,14 @@ interface EmergencyContextValue {
   emergency: EmergencyCountryInfo;
   countryName: string;
   selectedOverride: string;
-  isAutoDetected: boolean;
-  setCountryOverride: (codeOrAuto: string) => void;
+  setCountryOverride: (code: string) => void;
   countriesList: EmergencyCountryInfo[];
 }
 
 const EmergencyLocationContext = createContext<EmergencyContextValue>({
   emergency: FEATURED_BY_CODE.get('EG')!,
   countryName: 'مصر',
-  selectedOverride: 'AUTO',
-  isAutoDetected: true,
+  selectedOverride: DEFAULT_COUNTRY_CODE,
   setCountryOverride: () => {},
   countriesList: FEATURED_EMERGENCY_COUNTRIES,
 });
@@ -437,49 +230,20 @@ export function EmergencyLocationProvider({ children }: { children: ReactNode })
   const [selectedOverride, setSelectedOverrideState] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_OVERRIDE_KEY);
-      if (saved && saved.trim()) return saved.trim().toUpperCase();
+      if (saved && /^[A-Z]{2}$/.test(saved.trim().toUpperCase())) {
+        return saved.trim().toUpperCase();
+      }
     } catch {
       /* ignore */
     }
-    return 'AUTO';
+    return DEFAULT_COUNTRY_CODE;
   });
 
-  const [autoCode, setAutoCode] = useState<string>(() => detectSyncCountryCode());
-
-  useEffect(() => {
-    let cancelled = false;
-
-    // Check if IP was already cached in sessionStorage
-    try {
-      const cached = sessionStorage.getItem(SESSION_IP_KEY);
-      if (cached && /^[A-Z]{2}$/i.test(cached.trim())) {
-        setAutoCode(cached.trim().toUpperCase());
-        return;
-      }
-    } catch {
-      /* ignore */
-    }
-
-    detectCountryViaIp().then((ipCode) => {
-      if (cancelled || !ipCode) return;
-      try {
-        sessionStorage.setItem(SESSION_IP_KEY, ipCode);
-      } catch {
-        /* ignore */
-      }
-      setAutoCode(ipCode);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const setCountryOverride = (codeOrAuto: string) => {
-    const normalized = (codeOrAuto || 'AUTO').trim().toUpperCase();
+  const setCountryOverride = (code: string) => {
+    const normalized = (code || DEFAULT_COUNTRY_CODE).trim().toUpperCase();
     setSelectedOverrideState(normalized);
     try {
-      if (normalized === 'AUTO') {
+      if (normalized === DEFAULT_COUNTRY_CODE) {
         localStorage.removeItem(STORAGE_OVERRIDE_KEY);
       } else {
         localStorage.setItem(STORAGE_OVERRIDE_KEY, normalized);
@@ -489,8 +253,7 @@ export function EmergencyLocationProvider({ children }: { children: ReactNode })
     }
   };
 
-  const activeCode = selectedOverride === 'AUTO' ? autoCode : selectedOverride;
-  const emergency = useMemo(() => resolveEmergencyCountryInfo(activeCode), [activeCode]);
+  const emergency = useMemo(() => resolveEmergencyCountryInfo(selectedOverride), [selectedOverride]);
   const countryName = useMemo(() => pickCountryName(emergency, lang), [emergency, lang]);
 
   // Keep module-level reference in sync synchronously during render & register with pick()
@@ -501,21 +264,13 @@ export function EmergencyLocationProvider({ children }: { children: ReactNode })
     latestActiveEmergencyInfo = emergency;
   }, [emergency]);
 
-  // Include auto-detected country in dropdown list even if it's not one of the featured ones
-  const countriesList = useMemo(() => {
-    const autoInfo = resolveEmergencyCountryInfo(autoCode);
-    if (FEATURED_BY_CODE.has(autoInfo.code)) {
-      return FEATURED_EMERGENCY_COUNTRIES;
-    }
-    return [autoInfo, ...FEATURED_EMERGENCY_COUNTRIES];
-  }, [autoCode]);
+  const countriesList = FEATURED_EMERGENCY_COUNTRIES;
 
   const value = useMemo<EmergencyContextValue>(
     () => ({
       emergency,
       countryName,
       selectedOverride,
-      isAutoDetected: selectedOverride === 'AUTO',
       setCountryOverride,
       countriesList,
     }),

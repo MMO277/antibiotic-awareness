@@ -74,9 +74,6 @@ export default function SideEffectsGuide() {
               cursor: 'pointer',
             }}
           >
-            <option value="AUTO">
-              📍 {tr(lang, `تحديد تلقائي (${countryName}: ${emergency.number})`, `Auto-detect (${countryName}: ${emergency.number})`, `Auto-détection (${countryName} : ${emergency.number})`, `Detección automática (${countryName}: ${emergency.number})`)}
-            </option>
             {countriesList.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.flag} {pickCountryName(c, lang)} — {c.number}
