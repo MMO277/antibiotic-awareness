@@ -10,11 +10,6 @@ service cloud.firestore {
 
     // A share only counts while it is still inside its window. The previous version
     // only checked `expiresAt > 0`, so a share that expired stayed readable forever.
-    function isPassportActivelyShared(uid) {
-      return exists(/databases/$(database)/documents/passportShares/$(uid))
-          && get(/databases/$(database)/documents/passportShares/$(uid)).data.expiresAt is number
-          && get(/databases/$(database)/documents/passportShares/$(uid)).data.expiresAt > request.time.toMillis();
-    }
 
     function validUserDocWrite() {
       let d = request.resource.data;
@@ -52,7 +47,7 @@ service cloud.firestore {
 
     // ── Existing Collections (Preserved 100%) ──
     match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin() || isPassportActivelyShared(uid);
+      allow read: if isOwner(uid) || isAdmin();
       allow create, update: if isOwner(uid) && validUserDocWrite();
       allow delete: if isAdmin();
 
@@ -114,8 +109,22 @@ service cloud.firestore {
       allow write: if isAdmin() || isPlatformOwner();
     }
 
+    function validSurveyResponseCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['createdMs', 'name', 'age', 'phase', 'answers', 'lang', 'createdAt'])
+          && d.createdMs is int
+          && d.createdMs > request.time.toMillis() - 86400000
+          && d.createdMs < request.time.toMillis() + 86400000
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+          && d.age is int && d.age >= 1 && d.age <= 120
+          && d.phase in ['pre', 'post']
+          && d.answers is map && d.answers.size() > 0 && d.answers.size() <= 100
+          && d.lang is string && d.lang.size() <= 10
+          && d.createdAt == request.time;
+    }
+
     match /surveyResponses/{id} {
-      allow create: if true;
+      allow create: if validSurveyResponseCreate();
       allow read, update, delete: if isAdmin();
     }
 
@@ -309,11 +318,27 @@ service cloud.firestore {
     }
 
     // 9. Partner Orders & Prescription Tracking
+    function validPartnerOrderCreate() {
+      let d = request.resource.data;
+      return isSignedIn()
+          && d.keys().hasOnly(['id','orderNumber','userId','partnerId','partnerNameAr','partnerNameEn','branchId','branchNameAr','branchNameEn','productId','activeIngredientId','medicationNameAr','medicationNameEn','strength','dosageForm','quantityPacks','patientName','patientPhone','governorateId','city','deliveryAddress','patientNotes','requiresPrescription','prescriptionReferenceNumber','prescriptionUploadedFileUrl','prescriberName','pharmacistVerificationNote','status','statusHistory','externalRedirectUsed','externalCheckoutUrl','createdAtIso','updatedAtIso'])
+          && d.userId == request.auth.uid
+          && d.id is string && d.id.size() <= 100
+          && d.orderNumber is string && d.orderNumber.size() <= 50
+          && d.partnerId is string && d.partnerId.size() > 0 && d.partnerId.size() <= 100
+          && d.patientName is string && d.patientName.size() >= 2 && d.patientName.size() <= 100
+          && d.patientPhone is string && d.patientPhone.size() >= 7 && d.patientPhone.size() <= 20
+          && d.quantityPacks is int && d.quantityPacks >= 1 && d.quantityPacks <= 20
+          && d.requiresPrescription == true
+          && d.status == 'under_pharmacy_review'
+          && (!('patientNotes' in d) || (d.patientNotes is string && d.patientNotes.size() <= 1000))
+          && (!('deliveryAddress' in d) || (d.deliveryAddress is string && d.deliveryAddress.size() <= 500))
+          && (!('prescriptionUploadedFileUrl' in d) || (d.prescriptionUploadedFileUrl is string && d.prescriptionUploadedFileUrl.size() <= 2000));
+    }
+
     match /partnerOrders/{orderId} {
-      allow create: if request.resource.data.patientName is string
-        && request.resource.data.patientPhone is string
-        && request.resource.data.requiresPrescription == true;
-      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isViewer();
+      allow create: if validPartnerOrderCreate();
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isEditor();
       allow update: if isEditor();
       allow delete: if isAdmin();
     }
@@ -327,17 +352,36 @@ service cloud.firestore {
 
     // ── Smart Patient Passport ──────────────────────────────────────────────────
 
-    // passportShares: المريض يتحكم في مشاركة بطاقته (يسمح بالقراءة للزائر فقط إذا كانت المشاركة مفعّلة ولم تنتهِ صلاحيتها)
+    // passportShares is the owner's private control document (it holds the PIN).
+    // Visitors never read it; they read only the limited, expiring summary below.
     match /passportShares/{uid} {
       allow read, write: if isOwner(uid);
-      // Expired shares must stop being readable, so compare against the request clock.
+    }
+
+    function validPassportPublicWrite() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['pinHash', 'expiresAt', 'createdAt', 'updatedAt', 'photoUrl', 'authDisplayName', 'sharedProfile'])
+          && d.pinHash is string && d.pinHash.size() == 64
+          && d.expiresAt is number
+          && d.expiresAt <= request.time.toMillis() + 7 * 86400000
+          && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 300000))
+          && (!('authDisplayName' in d) || (d.authDisplayName is string && d.authDisplayName.size() <= 100))
+          && (!('sharedProfile' in d) || d.sharedProfile is map || d.sharedProfile == null);
+    }
+
+    match /passportPublic/{uid} {
       allow get: if resource.data.expiresAt is number && resource.data.expiresAt > request.time.toMillis();
+      allow read, create, update: if isOwner(uid) && validPassportPublicWrite();
+      allow delete: if isOwner(uid);
     }
 
     // سجل الوصول — فرعي تحت passportShares
     match /passportShares/{uid}/accessLogs/{logId} {
-      allow create: if request.resource.data.accessedAt is number
-        && request.resource.data.note is string;
+      allow create: if request.resource.data.keys().hasOnly(['accessedAt', 'note'])
+        && request.resource.data.accessedAt is int
+        && request.resource.data.accessedAt > request.time.toMillis() - 86400000
+        && request.resource.data.accessedAt < request.time.toMillis() + 86400000
+        && request.resource.data.note == 'passport_viewed';
       allow read: if isOwner(uid);
       allow update, delete: if false;
     }

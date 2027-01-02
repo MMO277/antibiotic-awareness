@@ -27,3 +27,8 @@ firebase-debug.*.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Android signing material (never commit, even encrypted)
+android-signing/
+*.keystore
+*.keystore.enc

@@ -9,7 +9,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { db, configured, storage } from './firebase';
+import { auth, db, configured, storage } from './firebase';
 import {
   AdminAuditLogRecord,
   AuditActionType,
@@ -729,7 +729,13 @@ export async function uploadPartnerAssetToStorage(
     throw new Error('STORAGE_NOT_CONFIGURED');
   }
   const safeExt = (file.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-  const storagePath = `partner_assets/${partnerId}/${assetType}_${Date.now()}.${safeExt}`;
+  // Prescription file names embed the uploader uid so Storage rules can limit
+  // reads to that patient and editor-level staff. Guests cannot upload.
+  if (assetType === 'prescription' && !auth?.currentUser?.uid) {
+    throw new Error('LOGIN_REQUIRED_FOR_PRESCRIPTION_UPLOAD');
+  }
+  const ownerSegment = assetType === 'prescription' ? `${auth.currentUser!.uid}_` : '';
+  const storagePath = `partner_assets/${partnerId}/${assetType}_${ownerSegment}${Date.now()}.${safeExt}`;
   const storageRef = ref(storage, storagePath);
   await uploadBytes(storageRef, file, { contentType: file.type || 'image/png' });
   try {

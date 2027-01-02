@@ -8,8 +8,6 @@ import {
   EgyptianCommercialProduct,
 } from './egyptianDrugDatabase';
 
-import { db, configured as firebaseConfigured } from './firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 // No provider key is ever built into the browser bundle. The only key this module
 // accepts on the client is one the user typed themselves into their own browser
@@ -17,56 +15,28 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 // it is the public Firebase web key and it ships in the bundle for Firestore.
 const ENV_GEMINI_KEY = '';
 
-let cachedCloudAiKey = '';
-let cloudKeyLoaded = false;
-
+// A shared provider key is never read from Firestore or copied into the browser:
+// settings/ai_config is admin-only and the server-side proxy holds the real key.
+// The only client key is one the user typed themselves (bring-your-own-key).
 export async function loadSharedCloudAiKey(): Promise<string> {
-  if (cloudKeyLoaded && cachedCloudAiKey) return cachedCloudAiKey;
-  if (!firebaseConfigured || !db) return '';
-  try {
-    const snap = await getDoc(doc(db, 'settings', 'ai_config'));
-    if (snap.exists()) {
-      const data = snap.data();
-      const k = typeof data?.apiKey === 'string' ? data.apiKey.trim() : '';
-      if (k) {
-        cachedCloudAiKey = k;
-        cloudKeyLoaded = true;
-        if (typeof window !== 'undefined' && !localStorage.getItem('gemini_api_key')) {
-          localStorage.setItem('gemini_api_key', k);
-        }
-        return k;
-      }
-    }
-    cloudKeyLoaded = true;
-  } catch {
-    /* ignore */
-  }
   return '';
-}
-
-// Kick off background load on module init
-if (typeof window !== 'undefined') {
-  loadSharedCloudAiKey().catch(() => {});
 }
 
 export function getApiKey(): string {
   if (typeof window !== 'undefined') {
-    return (
-      localStorage.getItem('gemini_api_key') ||
-      cachedCloudAiKey ||
-      ENV_GEMINI_KEY
-    ).trim();
+    return (localStorage.getItem('gemini_api_key') || ENV_GEMINI_KEY).trim();
   }
-  return (cachedCloudAiKey || ENV_GEMINI_KEY).trim();
+  return ENV_GEMINI_KEY.trim();
 }
 
 export function hasApiKey(): boolean {
-  return true;
+  return Boolean(getApiKey()) || getAiProxyUrl().length > 0;
 }
 
 export function setApiKey(key: string): void {
+  // Local only: a user-supplied key stays in their own browser and is never
+  // written to Firestore (settings/ai_config) or shared with other users.
   const trimmed = key.trim();
-  cachedCloudAiKey = trimmed;
   if (typeof window !== 'undefined') {
     if (trimmed) {
       localStorage.setItem('gemini_api_key', trimmed);
@@ -74,17 +44,9 @@ export function setApiKey(key: string): void {
       localStorage.removeItem('gemini_api_key');
     }
   }
-  if (firebaseConfigured && db) {
-    setDoc(
-      doc(db, 'settings', 'ai_config'),
-      { apiKey: trimmed, updatedAt: new Date().toISOString() },
-      { merge: true }
-    ).catch(() => {});
-  }
 }
 
 export function clearApiKey(): void {
-  cachedCloudAiKey = '';
   if (typeof window !== 'undefined') {
     localStorage.removeItem('gemini_api_key');
   }

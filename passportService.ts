@@ -74,6 +74,7 @@ export async function getPassportPhotoUrl(uid: string): Promise<string> {
 
 export interface PassportShare {
   pin: string;
+  pinHash?: string;
   expiresAt: number;
   createdAt: number;
   photoUrl?: string;
@@ -82,6 +83,25 @@ export interface PassportShare {
   sharedProfile?: Partial<UserHealthProfile> | null;
   sharedSchedules?: TreatmentSchedule[];
   sharedPrescriptions?: SavedPrescription[];
+}
+
+
+async function hashPin(uid: string, pin: string): Promise<string> {
+  const data = new TextEncoder().encode(`${uid}:${pin.trim()}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function publicSummaryPayload(uid: string, pinHash: string, expiresAt: number, createdAt: number, profileSnapshot?: UserHealthProfile | null, photoUrl?: string) {
+  return stripUndefinedDeep({
+    pinHash,
+    expiresAt,
+    createdAt,
+    updatedAt: Date.now(),
+    ...(photoUrl ? { photoUrl } : {}),
+    authDisplayName: profileSnapshot?.displayName?.trim() || auth?.currentUser?.displayName?.trim() || '',
+    sharedProfile: profileSnapshot ? buildSharedProfilePayload(profileSnapshot) : null,
+  });
 }
 
 export interface PassportAccessLog {
@@ -124,29 +144,10 @@ export function buildSharedProfilePayload(profileSnapshot?: UserHealthProfile | 
     pregnancyStatus: profileSnapshot.pregnancyStatus || 'unknown',
     renalStatus: profileSnapshot.renalStatus || 'unknown',
     hepaticStatus: profileSnapshot.hepaticStatus || 'unknown',
-    notes: profileSnapshot.notes || '',
     allergies: Array.isArray(profileSnapshot.allergies) ? profileSnapshot.allergies : [],
     medications: Array.isArray(profileSnapshot.medications) ? profileSnapshot.medications : [],
     chronicConditions: Array.isArray(profileSnapshot.chronicConditions)
       ? profileSnapshot.chronicConditions
-      : [],
-    medicalDocuments: Array.isArray(profileSnapshot.medicalDocuments)
-      ? profileSnapshot.medicalDocuments.map((d) => ({
-          id: d.id,
-          title: d.title,
-          category: d.category,
-          fileName: d.fileName,
-          mimeType: d.mimeType,
-          fileSize: d.fileSize,
-          extractedSummary: d.extractedSummary,
-          extractedFields: d.extractedFields || {},
-          unreadableFields: d.unreadableFields || [],
-          verificationStatus: d.verificationStatus,
-          source: d.source,
-          createdAt: d.createdAt,
-          ...(d.downloadUrl ? { downloadUrl: d.downloadUrl } : {}),
-          ...(d.previewDataUrl ? { previewDataUrl: d.previewDataUrl } : {}),
-        }))
       : [],
   });
 }
@@ -158,7 +159,7 @@ export function buildSharedProfilePayload(profileSnapshot?: UserHealthProfile | 
 export async function syncProfileToPassportShare(
   uid: string,
   profileSnapshot: UserHealthProfile,
-  extras?: {
+  _extras?: {
     schedules?: TreatmentSchedule[];
     prescriptions?: SavedPrescription[];
     authDisplayName?: string;
@@ -167,23 +168,19 @@ export async function syncProfileToPassportShare(
 ): Promise<void> {
   if (!configured || !db || !uid) return;
   try {
-    const payload: Record<string, unknown> = {
-      sharedProfile: buildSharedProfilePayload(profileSnapshot),
-      authDisplayName:
-        profileSnapshot.displayName?.trim() ||
-        extras?.authDisplayName?.trim() ||
-        auth?.currentUser?.displayName?.trim() ||
-        '',
-      authEmail: extras?.authEmail || auth?.currentUser?.email || '',
-      updatedAt: Date.now(),
-    };
-    if (extras?.schedules) {
-      payload.sharedSchedules = stripUndefinedDeep(extras.schedules);
-    }
-    if (extras?.prescriptions) {
-      payload.sharedPrescriptions = stripUndefinedDeep(extras.prescriptions);
-    }
-    await setDoc(doc(db, 'passportShares', uid), payload, { merge: true });
+    // Only refresh the public summary while a share is actually active.
+    // Schedules, prescriptions and email are never copied to the public doc.
+    const priv = await getDoc(doc(db, 'passportShares', uid));
+    if (!priv.exists()) return;
+    const d = priv.data();
+    const expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : 0;
+    if (expiresAt <= Date.now() || typeof d.pin !== 'string' || !d.pin) return;
+    const pinHash = await hashPin(uid, d.pin);
+    await setDoc(
+      doc(db, 'passportPublic', uid),
+      publicSummaryPayload(uid, pinHash, expiresAt, typeof d.createdAt === 'number' ? d.createdAt : Date.now(), profileSnapshot, typeof d.photoUrl === 'string' ? d.photoUrl : ''),
+      { merge: true }
+    );
   } catch {
     /* ignore offline or permission errors */
   }
@@ -191,26 +188,33 @@ export async function syncProfileToPassportShare(
 
 export async function getPassportShare(uid: string): Promise<PassportShare | null> {
   if (!configured || !db || !uid) return null;
-  try {
-    const snap = await getDoc(doc(db, 'passportShares', uid));
-    if (!snap.exists()) return null;
-    const d = snap.data();
+  const toShare = (d: Record<string, unknown>): PassportShare | null => {
     const cleanPin = typeof d.pin === 'string' ? d.pin.trim() : '';
+    const pinHash = typeof d.pinHash === 'string' ? d.pinHash : '';
     const expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : 0;
-    if (!cleanPin && expiresAt <= 0 && !d.sharedProfile && !d.photoUrl) return null;
+    if (!cleanPin && !pinHash && expiresAt <= 0 && !d.sharedProfile && !d.photoUrl) return null;
     return {
       pin: cleanPin,
+      pinHash,
       expiresAt,
       createdAt: typeof d.createdAt === 'number' ? d.createdAt : 0,
       photoUrl: typeof d.photoUrl === 'string' ? d.photoUrl : '',
       authDisplayName: typeof d.authDisplayName === 'string' ? d.authDisplayName : '',
-      authEmail: typeof d.authEmail === 'string' ? d.authEmail : '',
-      sharedProfile: d.sharedProfile || null,
-      sharedSchedules: Array.isArray(d.sharedSchedules) ? (d.sharedSchedules as TreatmentSchedule[]) : [],
-      sharedPrescriptions: Array.isArray(d.sharedPrescriptions)
-        ? (d.sharedPrescriptions as SavedPrescription[])
-        : [],
+      authEmail: '',
+      sharedProfile: (d.sharedProfile as Partial<UserHealthProfile> | null) || null,
+      sharedSchedules: [],
+      sharedPrescriptions: [],
     };
+  };
+  try {
+    const snap = await getDoc(doc(db, 'passportShares', uid));
+    if (snap.exists()) return toShare(snap.data());
+  } catch {
+    /* visitor: private doc is owner-only, fall through to the public summary */
+  }
+  try {
+    const pub = await getDoc(doc(db, 'passportPublic', uid));
+    return pub.exists() ? toShare(pub.data()) : null;
   } catch {
     return null;
   }
@@ -221,7 +225,7 @@ export async function sharePassport(
   pin: string,
   hours: number,
   profileSnapshot?: UserHealthProfile,
-  extras?: {
+  _extras?: {
     schedules?: TreatmentSchedule[];
     prescriptions?: SavedPrescription[];
     authDisplayName?: string;
@@ -230,47 +234,33 @@ export async function sharePassport(
 ): Promise<void> {
   if (!configured || !db || !uid) return;
   const now = Date.now();
-  const effectiveHours = hours > 0 ? hours : 24;
-  const payload: Record<string, unknown> = {
-    pin: pin.trim(),
-    expiresAt: now + effectiveHours * 60 * 60 * 1000,
-    createdAt: now,
-    updatedAt: now,
-    authDisplayName:
-      profileSnapshot?.displayName?.trim() ||
-      extras?.authDisplayName?.trim() ||
-      auth?.currentUser?.displayName?.trim() ||
-      '',
-    authEmail: extras?.authEmail || auth?.currentUser?.email || '',
-  };
-  if (profileSnapshot) {
-    payload.sharedProfile = buildSharedProfilePayload(profileSnapshot);
-  }
-  if (extras?.schedules) {
-    payload.sharedSchedules = stripUndefinedDeep(extras.schedules);
-  }
-  if (extras?.prescriptions) {
-    payload.sharedPrescriptions = stripUndefinedDeep(extras.prescriptions);
-  }
-  await setDoc(doc(db, 'passportShares', uid), payload, { merge: true });
+  const effectiveHours = Math.min(hours > 0 ? hours : 24, 24 * 7);
+  const expiresAt = now + effectiveHours * 60 * 60 * 1000;
+  const existing = await getDoc(doc(db, 'passportShares', uid)).catch(() => null);
+  const photoUrl = existing?.exists() && typeof existing.data().photoUrl === 'string' ? existing.data().photoUrl : '';
+  await setDoc(
+    doc(db, 'passportShares', uid),
+    { pin: pin.trim(), expiresAt, createdAt: now, updatedAt: now, ...(photoUrl ? { photoUrl } : {}) },
+    { merge: true }
+  );
+  const pinHash = await hashPin(uid, pin);
+  await setDoc(
+    doc(db, 'passportPublic', uid),
+    publicSummaryPayload(uid, pinHash, expiresAt, now, profileSnapshot || null, photoUrl)
+  );
 }
 
 export async function revokePassport(uid: string): Promise<void> {
   if (!configured || !db || !uid) return;
-  await setDoc(
-    doc(db, 'passportShares', uid),
-    {
-      expiresAt: 0,
-      updatedAt: Date.now(),
-    },
-    { merge: true }
-  );
+  await setDoc(doc(db, 'passportShares', uid), { expiresAt: 0, updatedAt: Date.now() }, { merge: true });
+  const { deleteDoc } = await import('firebase/firestore');
+  await deleteDoc(doc(db, 'passportPublic', uid)).catch(() => {});
 }
 
-export function isPassportValid(share: PassportShare | null, enteredPin: string): boolean {
-  if (!share || !share.pin) return false;
-  if (share.expiresAt <= 0 || Date.now() > share.expiresAt) return false;
-  return share.pin === enteredPin.trim();
+export async function isPassportValid(share: PassportShare | null, enteredPin: string, uid = ''): Promise<boolean> {
+  if (!share || share.expiresAt <= 0 || Date.now() > share.expiresAt) return false;
+  if (share.pinHash && uid) return (await hashPin(uid, enteredPin)) === share.pinHash;
+  return Boolean(share.pin) && share.pin === enteredPin.trim();
 }
 
 export async function logPassportAccess(uid: string): Promise<void> {

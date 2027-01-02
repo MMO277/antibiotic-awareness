@@ -797,7 +797,7 @@ export default function PassportView() {
       const share: PassportShare | null = await getPassportShare(uid);
 
       // 2. التحقق من التفعيل والمدة والـ PIN
-      if (!share || !share.pin || share.expiresAt === 0) {
+      if (!share || (!share.pin && !share.pinHash) || share.expiresAt === 0) {
         setErrorMsg(
           isAr
             ? 'البطاقة غير مفعّلة للمشاركة حالياً. اطلب من المريض فتح «ملف صحتي» وتعيين PIN وتفعيل المشاركة.'
@@ -810,7 +810,7 @@ export default function PassportView() {
         setStep('expired');
         return;
       }
-      if (!isPassportValid(share, pinInput)) {
+      if (!(await isPassportValid(share, pinInput, uid))) {
         setErrorMsg(isAr ? 'رمز الـ PIN غير صحيح. حاول مرة أخرى.' : 'Incorrect PIN. Please try again.');
         setStep('pin');
         setPinInput('');
@@ -828,43 +828,7 @@ export default function PassportView() {
         ? normalizePrescriptions(share.sharedPrescriptions)
         : [];
 
-      // محاولة جلب أحدث نسخة مباشرة من مستند المريض users/{uid} في Firestore ودمجها
-      if (db) {
-        try {
-          const userDoc = await getDoc(doc(db, 'users', uid));
-          if (userDoc.exists()) {
-            const d = userDoc.data();
-            if (d?.healthProfile) {
-              mergedProfile = mergeProfiles(normalizeProfile(d.healthProfile), mergedProfile);
-            }
-            if (Array.isArray(d?.schedules) && d.schedules.length > 0) {
-              mergedSchedules = normalizeSchedules(d.schedules);
-            }
-            if (Array.isArray(d?.prescriptions) && d.prescriptions.length > 0) {
-              mergedPrescriptions = normalizePrescriptions(d.prescriptions);
-            }
-          }
-        } catch {
-          /* إذا كان الطبيب زائراً ولم تُنشر قاعدة isPassportActivelyShared بعد، نعتمد على sharedProfile */
-        }
-      }
-
-      // دمج أي بيانات محلية إذا كان الفحص يتم على نفس جهاز المريض
-      try {
-        const localScoped = loadProfile(uid);
-        mergedProfile = mergeProfiles(mergedProfile, localScoped);
-        if (mergedSchedules.length === 0) {
-          const localSch = loadSchedules(uid);
-          if (localSch.length > 0) mergedSchedules = localSch;
-        }
-        if (mergedPrescriptions.length === 0) {
-          const localRx = loadPrescriptions(uid);
-          if (localRx.length > 0) mergedPrescriptions = localRx;
-        }
-      } catch {
-        /* ignore */
-      }
-
+      // Visitors only ever see the limited public summary — never users/{uid} or local data.
       setProfile(mergedProfile);
       setSchedules(mergedSchedules);
       setPrescriptions(mergedPrescriptions);

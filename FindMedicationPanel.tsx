@@ -85,6 +85,14 @@ export function PartnerMedicationOrderModal({
   const handleSubmitOrder = async (e: FormEvent) => {
     e.preventDefault();
     setErrMsg('');
+    if (!user?.uid) {
+      setErrMsg(
+        isAr
+          ? 'سجّل دخولك الأول عشان طلبك وروشتتك يبقوا مرتبطين بحسابك ومحدش غيرك والصيدلية يشوفهم.'
+          : 'Please sign in first so your order and prescription stay linked to your account.'
+      );
+      return;
+    }
     if (!patientName.trim() || !patientPhone.trim()) {
       setErrMsg(
         isAr
@@ -114,7 +122,7 @@ export function PartnerMedicationOrderModal({
         chosenBranch?.branchOrderingUrl || partner.externalOrderingUrl || '';
 
       const created = await createPartnerOrder({
-        userId: user?.uid || 'guest_patient',
+        userId: user.uid,
         partnerId: partner.id,
         partnerNameAr: partner.nameAr,
         partnerNameEn: partner.nameEn,
