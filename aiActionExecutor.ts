@@ -1844,7 +1844,7 @@ export async function executeConfirmedAiAction<K extends AiActionType>(params: {
         ? 'والصورة الأصلية اترفعت بأمان على السحابة.'
         : uploadOutcome.errorAr || '';
       const storageNoteEn = uploadOutcome.uploadedToCloud
-        ? 'Original file securely uploaded to Firebase Storage.'
+        ? 'Original file securely uploaded to Cloudflare storage.'
         : uploadOutcome.errorEn || '';
 
       return {

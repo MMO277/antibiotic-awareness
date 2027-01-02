@@ -143,11 +143,11 @@ export function PartnerFormModal({
       }));
       setUploadMsg(
         isAr
-          ?'تم رفع الصورة بنجاح إلى Firebase Storage وحفظ الرابط.'          :'Image uploaded to Firebase Storage successfully.'      );
+          ?'تم رفع الصورة بنجاح إلى Cloudflare وحفظ الرابط.'          :'Image uploaded to Cloudflare storage successfully.'      );
     } catch {
       setUploadMsg(
         isAr
-          ?'ℹ خدمة Firebase Storage غير مفعلة حالياً أو تتطلب إعداد Bucket. يمكنك لصق رابط مباشر للصورة (HTTPS URL) في الحقل أدناه.'          :'ℹ Firebase Storage bucket is not active; please paste a direct HTTPS image URL in the field below.'      );
+          ?'ℹ تعذّر رفع الصورة على Cloudflare حالياً. يمكنك لصق رابط مباشر للصورة (HTTPS URL) في الحقل أدناه.'          :'ℹ Cloudflare upload failed; please paste a direct HTTPS image URL in the field below.'      );
     } finally {
       setUploadingLogo(false);
       setUploadingCover(false);
@@ -432,7 +432,7 @@ export function PartnerFormModal({
               </div>
             </div>
 
-            {/* Logo & Cover Image (Firebase Storage Upload + URL input) */}
+            {/* Logo & Cover Image (Cloudflare Upload + URL input) */}
             <div
               className="subcard"
               style={{
@@ -443,7 +443,7 @@ export function PartnerFormModal({
             >
               <div>
                 <label className="small" style={{ fontWeight: 700, display: 'block', marginBottom: '4px' }}>
-                   {isAr ?'شعار الشريك (Partner Logo URL / Upload)':'Partner Logo (URL or Firebase Storage Upload)'}
+                   {isAr ?'شعار الشريك (Partner Logo URL / Upload)':'Partner Logo (URL or Cloudflare Upload)'}
                 </label>
                 <div className="row" style={{ gap: '8px' }}>
                   <input

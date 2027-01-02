@@ -8,8 +8,8 @@ import {
   onSnapshot,
   setDoc,
 } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { auth, db, configured, storage } from './firebase';
+import { auth, db, configured } from './firebase';
+import { uploadFileToCloudflare } from './cloudflareStorage';
 import {
   AdminAuditLogRecord,
   AuditActionType,
@@ -718,32 +718,22 @@ export async function updatePartnerQuickState(
 }
 
 // ============================================================================
-// FIREBASE STORAGE IMAGE UPLOAD (NEVER STORES BINARIES IN FIRESTORE)
+// CLOUDFLARE FILE UPLOAD (NEVER STORES BINARIES IN FIRESTORE)
+// Firebase Storage is not provisioned on the Spark plan (needs Blaze/billing),
+// so files live on Cloudflare Workers KV via cloudflareStorage.ts. The Worker
+// verifies the Firebase ID token: prescriptions are private to the uploading
+// patient + editor staff, logo/cover uploads are editor-only and public.
 // ============================================================================
 export async function uploadPartnerAssetToStorage(
   file: File,
   partnerId: string,
   assetType: 'logo' | 'cover' | 'prescription'
 ): Promise<string> {
-  if (!configured || !storage) {
-    throw new Error('STORAGE_NOT_CONFIGURED');
-  }
-  const safeExt = (file.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-  // Prescription file names embed the uploader uid so Storage rules can limit
-  // reads to that patient and editor-level staff. Guests cannot upload.
   if (assetType === 'prescription' && !auth?.currentUser?.uid) {
     throw new Error('LOGIN_REQUIRED_FOR_PRESCRIPTION_UPLOAD');
   }
-  const ownerSegment = assetType === 'prescription' ? `${auth.currentUser!.uid}_` : '';
-  const storagePath = `partner_assets/${partnerId}/${assetType}_${ownerSegment}${Date.now()}.${safeExt}`;
-  const storageRef = ref(storage, storagePath);
-  await uploadBytes(storageRef, file, { contentType: file.type || 'image/png' });
-  try {
-    const downloadUrl = await getDownloadURL(storageRef);
-    return downloadUrl;
-  } catch {
-    return `storage://${storagePath}`;
-  }
+  const result = await uploadFileToCloudflare(file, assetType, partnerId);
+  return result.url;
 }
 
 // ============================================================================

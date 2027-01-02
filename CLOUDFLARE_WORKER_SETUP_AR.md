@@ -59,3 +59,22 @@
 `geminiApi.ts` كـ `AI_PROXY_URL`، أو من `VITE_AI_PROXY_URL` وقت البناء).
 الـ CORS مقفول على `https://mmo277.github.io` فقط، والموديل الافتراضي `gemini-3.5-flash-lite`.
 فحص سريع: `GET /health` بيرجّع `{"ok":true,"keyConfigured":true}`.
+
+---
+
+## الـ Worker الثالث: تخزين الملفات (بديل Firebase Storage، من غير billing)
+
+Firebase Storage مش مفعّل على باقة Spark وبيحتاج ترقية Blaze بفيزا، فالملفات
+(صور الروشتات، مستندات المريض، صورة الباسبور، لوجو/غلاف الشركاء) بتتخزن على
+**Cloudflare Workers KV** المجاني، زي دوايا:
+
+- الـ Worker: `cloudflare-worker/storage-worker.js` — منشور على
+  `https://antibiotic-storage.mo2.workers.dev` (`GET /health` للفحص).
+- مساحة KV: `antibiotic-storage-files` مربوطة باسم `FILES`
+  (شوف `cloudflare-worker/wrangler.storage.toml`).
+- الرفع لازم تسجيل دخول: الـ Worker بيتحقق من Firebase ID token بنفسه.
+  الروشتات والمستندات وصورة الباسبور خاصة (رابطها فيه توكن غير قابل للتخمين،
+  ومن غيره صاحبها أو الإدارة/المحررين بس يقدروا يفتحوها)، واللوجو/الغلاف
+  رفعهم للإدارة/المحررين بس وقراءتهم عامة.
+- حدود الخطة المجانية: 1GB تخزين، 1000 عملية رفع/يوم، 100 ألف قراءة/يوم.
+- الكود في الموقع: `cloudflareStorage.ts` (الرابط ثابت، أو من `VITE_STORAGE_URL`).

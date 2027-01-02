@@ -2,7 +2,7 @@
  * SmartPassport.tsx
  * بطاقة المريض الذكية — صفحة المريض نفسه
  * - يشوف بطاقته كاملة مع QR جوّاها
- * - يرفع صورته لـ Firebase Storage
+ * - يرفع صورته لـ Cloudflare
  * - يضيف أمراض مزمنة
  * - يشارك بـ PIN + مدة
  * - ينزل البطاقة كصورة PNG بجودة عالية
@@ -222,7 +222,7 @@ export default function SmartPassport() {
     });
   }, [user]);
 
-  // رفع الصورة لـ Firebase Storage
+  // رفع الصورة لـ Cloudflare
   const handlePhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
@@ -232,7 +232,7 @@ export default function SmartPassport() {
       await savePassportPhotoUrl(user.uid, url);
       setPhotoUrl(url);
     } catch {
-      alert(isAr ? 'فشل رفع الصورة. تأكد من إعدادات Firebase Storage.' : 'Photo upload failed.');
+      alert(isAr ? 'فشل رفع الصورة. حاول تاني.' : 'Photo upload failed.');
     } finally {
       setPhotoLoading(false);
     }

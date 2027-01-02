@@ -75,7 +75,7 @@ export function PartnerMedicationOrderModal({
       const url = await uploadPartnerAssetToStorage(file, partner.id, 'prescription');
       setPrescriptionFileUrl(url);
     } catch {
-      // If storage bucket is not configured, record filename reference safely
+      // If the Cloudflare upload fails, record filename reference safely
       setPrescriptionFileUrl(`verified-local-rx://${file.name}`);
     } finally {
       setUploadingRx(false);

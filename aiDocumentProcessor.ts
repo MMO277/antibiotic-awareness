@@ -2,7 +2,7 @@
  * aiDocumentProcessor.ts
  *
  * Medical Image & Document Upload, Validation, Compression, Multi-Medication OCR Extraction,
- * Culture & Sensitivity (S/R) Lab Analyzer, and Secure Firebase Storage Service
+ * Culture & Sensitivity (S/R) Lab Analyzer, and Secure Cloudflare File Storage Service
  * for the Antibiotic Awareness Personal Health Assistant.
  *
  * Safety & Security Principles:
@@ -13,12 +13,13 @@
  *   a missing dose, strength, frequency, route, or duration.
  * - Extracts Culture & Sensitivity (مزرعة وحساسية) organisms, Sensitive (S), and Resistant (R) antibiotics.
  * - Flags unreadable or ambiguous fields in `unreadableFields` for mandatory patient review.
- * - Uploads original/compressed files to `/patient_documents/{uid}/{docId}_{safeName}`
- *   only when authenticated and Firebase Storage is configured, reporting real upload results.
+ * - Uploads original/compressed files to Cloudflare Workers KV (free plan;
+ *   Firebase Storage needs a Blaze/billing upgrade) only when authenticated,
+ *   reporting real upload results.
  */
 
-import { ref, uploadString, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { configured, storage } from './firebase';
+import { auth } from './firebase';
+import { uploadFileToCloudflare } from './cloudflareStorage';
 import { Lang } from './types';
 import { MedicalDocumentCategory } from './allergyData';
 import {
@@ -700,9 +701,9 @@ export async function analyzeUploadedMedicalDocument(params: {
 }
 
 /**
- * Uploads the medical document binary/base64 to Firebase Storage under
- * `/patient_documents/{uid}/{docId}_{sanitizedFileName}`.
- * Never fabricates success if Firebase Storage is unconfigured or fails.
+ * Uploads the medical document binary/base64 to Cloudflare Workers KV
+ * (private: owner + editor staff, per-file token in the returned URL).
+ * Never fabricates success if the user is signed out or the upload fails.
  */
 export async function uploadMedicalDocumentToStorage(params: {
   uid: string | null;
@@ -712,7 +713,7 @@ export async function uploadMedicalDocumentToStorage(params: {
   base64Data?: string;
   rawFile?: File;
 }): Promise<StorageUploadOutcome> {
-  if (!params.uid) {
+  if (!params.uid || !auth?.currentUser) {
     return {
       uploadedToCloud: false,
       errorAr: 'وضع الزائر (من غير تسجيل دخول): حفظتلك المعاينة والبيانات محلياً على جهازك ده بس.',
@@ -720,44 +721,35 @@ export async function uploadMedicalDocumentToStorage(params: {
     };
   }
 
-  if (!configured || !storage) {
+  let blob: Blob;
+  if (params.rawFile) {
+    blob = params.rawFile;
+  } else if (params.base64Data) {
+    const binary = atob(params.base64Data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    blob = new Blob([bytes], { type: params.mimeType });
+  } else {
     return {
       uploadedToCloud: false,
-      errorAr:
-        'خدمة Firebase Storage مش مفعّلة في الإعدادات حالياً — حفظتلك البيانات المهيكلة والمعاينة المضغوطة في حسابك بـ Firestore.',
-      errorEn:
-        'Firebase Storage is not configured in environment variables — structured record and compressed preview saved to your Firestore profile.',
+      errorAr: 'مفيش بيانات ملف صالحة للرفع على السحابة.',
+      errorEn: 'No file binary data available to upload.',
     };
   }
 
-  const safeName = (params.fileName || 'document.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const storagePath = `patient_documents/${params.uid}/${params.docId}_${safeName}`;
-
   try {
-    const fileRef = ref(storage, storagePath);
-    if (params.rawFile) {
-      await uploadBytes(fileRef, params.rawFile, { contentType: params.mimeType });
-    } else if (params.base64Data) {
-      await uploadString(fileRef, params.base64Data, 'base64', { contentType: params.mimeType });
-    } else {
-      return {
-        uploadedToCloud: false,
-        errorAr: 'مفيش بيانات ملف صالحة للرفع على السحابة.',
-        errorEn: 'No file binary data available to upload.',
-      };
-    }
-    const downloadUrl = await getDownloadURL(fileRef);
+    const result = await uploadFileToCloudflare(blob, 'patient_document');
     return {
       uploadedToCloud: true,
-      storagePath,
-      downloadUrl,
+      storagePath: `cloudflare:${result.id}`,
+      downloadUrl: result.url,
     };
   } catch (err: unknown) {
     const errMsg = err instanceof Error ? err.message : String(err);
     return {
       uploadedToCloud: false,
-      errorAr: `معرفتش أرفع الملف الأصلي على Firebase Storage (${errMsg})، بس متقلقش حفظتلك كل البيانات المستخرجة في ملفك.`,
-      errorEn: `Failed to upload original file to Firebase Storage (${errMsg}). Extracted structured data is preserved.`,
+      errorAr: `معرفتش أرفع الملف الأصلي على Cloudflare (${errMsg})، بس متقلقش حفظتلك كل البيانات المستخرجة في ملفك.`,
+      errorEn: `Failed to upload original file to Cloudflare storage (${errMsg}). Extracted structured data is preserved.`,
     };
   }
 }

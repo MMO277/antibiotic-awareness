@@ -7,7 +7,6 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import { getAuth, Auth } from 'firebase/auth';
-import { getStorage, FirebaseStorage } from 'firebase/storage';
 
 // Standard Firebase Web Client configuration (Public Web SDK credentials, NO server secrets)
 const apiKey = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_FIREBASE_API_KEY) || '';
@@ -48,4 +47,5 @@ function createPersistentFirestore(firebaseApp: FirebaseApp): Firestore {
 
 export const db: Firestore = (app ? createPersistentFirestore(app) : null) as unknown as Firestore;
 export const auth: Auth = (app ? getAuth(app) : null) as unknown as Auth;
-export const storage: FirebaseStorage | null = app && firebaseConfig.storageBucket.trim() ? getStorage(app) : null;
+// No Firebase Storage export: it is not provisioned on the Spark plan (needs
+// Blaze/billing). File uploads go to Cloudflare via cloudflareStorage.ts.

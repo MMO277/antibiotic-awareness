@@ -5,12 +5,13 @@
 
 import { doc, getDoc, setDoc, collection, addDoc } from 'firebase/firestore';
 import { auth, db, configured } from './firebase';
+import { uploadFileToCloudflare } from './cloudflareStorage';
 import type { UserHealthProfile } from './allergyData';
 import type { SavedPrescription, TreatmentSchedule } from './trackerData';
 
 /**
- * تحويل الصورة لـ base64 مضغوطة وحفظها في Firestore مباشرة
- * لا يحتاج أي سيرفر خارجي
+ * ضغط الصورة ورفعها على Cloudflare Workers KV (مجاني، من غير billing).
+ * لو الرفع فشل لأي سبب، بنرجع للـ base64 المضغوطة عشان الميزة ما تقعش.
  */
 export async function uploadPassportPhoto(_uid: string, file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -43,7 +44,19 @@ export async function uploadPassportPhoto(_uid: string, file: File): Promise<str
       }
       ctx.drawImage(img, 0, 0, w, h);
       const base64 = canvas.toDataURL('image/jpeg', 0.75);
-      resolve(base64);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(base64);
+            return;
+          }
+          uploadFileToCloudflare(blob, 'passport_photo')
+            .then((result) => resolve(result.url))
+            .catch(() => resolve(base64));
+        },
+        'image/jpeg',
+        0.75
+      );
     };
 
     img.onerror = () => {

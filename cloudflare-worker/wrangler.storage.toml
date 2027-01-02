@@ -1,0 +1,10 @@
+name = "antibiotic-storage"
+main = "storage-worker.js"
+compatibility_date = "2024-11-01"
+
+# File storage on Workers KV (free plan, no billing) — replaces Firebase
+# Storage, which needs a Blaze upgrade on this project.
+# Live: https://antibiotic-storage.mo2.workers.dev/health
+[[kv_namespaces]]
+binding = "FILES"
+id = "e010d537fc3e437a80ff55135445ad9d"
